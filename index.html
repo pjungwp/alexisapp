@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fetal Anatomy Side by Side</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and clear — a counseling flip-chart an MFM turns toward the family.
+   IDEA: a picture book of "typical" and "different" pages, always shown as a pair.
+   PICTURE: soft cartoon anatomy, same drawing twice, the difference circled.
+   COLOUR and TYPE: deep plum band, blush paper, rose accent; Nunito, rounded and kind.
+   LAYOUT: search + chips, card gallery; detail = two big panels, talking points beneath. */
+:root{color-scheme:light dark;--bg:light-dark(#FBF4F1,#1B1420);--ink:light-dark(#2E2233,#F3E8EE);--mute:light-dark(#6E5A70,#C7B4C6);--card:light-dark(#fff,#281E2E);--line:light-dark(#EADCE2,#3D3044);--plum:#563A62;--rose:#D9536F;--soft:light-dark(#F6E4EA,#33263A);--paper:#FFF9F5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--plum);color:#FFF3F6;padding:28px 0 22px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center}
+.top h1{font-size:clamp(30px,4.4vw,48px);font-weight:900;letter-spacing:-.01em}
+.top p{margin:10px 0 18px;color:#F1D9E2;max-width:56ch}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+.search input{flex:1 1 220px;height:48px;border-radius:24px;border:0;padding:0 20px;background:#FFF9F5;color:#2E2233;font-size:16px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.hero figure{margin:0;background:var(--paper);border-radius:18px;overflow:hidden}
+.hero figcaption{font-weight:800;font-size:14px;padding:6px 12px 10px;color:#563A62}
+.hero svg{display:block;width:100%;height:auto}
+@media(max-width:760px){.top .wrap{grid-template-columns:1fr}.hero{max-width:520px}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Typical and different, side by side</h1>
+      <p>Gentle cartoon pictures of fetal anatomy for counseling conversations — 36 conditions across every organ system, the placenta, the cord and twins, each paired with its typical counterpart.</p>
+      <div class="search"><input id="q" type="search" placeholder="Search a condition, e.g. omphalocele, CDH, previa" aria-label="Search conditions"></div>
+    </div>
+    <button class="hero" id="hero" aria-label="Open omphalocele comparison">
+      <figure><div id="heroA"></div><figcaption>Typical</figcaption></figure>
+      <figure><div id="heroB"></div><figcaption>Omphalocele</figcaption></figure>
+    </button>
+  </div>
+</header>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:thin}
+.chip{flex:none;height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#fff}
+.sec{padding:18px 0 8px}
+.sec h2{font-size:24px;font-weight:900;margin:8px 0 14px}
+.sec h2 small{font-size:15px;font-weight:600;color:var(--mute);margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;border:1.5px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden;padding:0;text-align:left;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgb(86 58 98/.14)}
+.card .th{background:var(--paper)}
+.card .th svg{display:block;width:100%;height:auto}
+.card b{display:block;padding:10px 14px 2px;font-size:16px;font-weight:800}
+.card span{display:block;padding:0 14px 12px;font-size:13px;color:var(--mute)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+</style>
+<main id="home" class="wrap">
+  <div class="chips" id="chips" role="toolbar" aria-label="Filter by organ system"></div>
+  <section class="sec"><h2>Conditions <small id="count"></small></h2><div class="grid" id="grid"></div></section>
+  <section class="sec"><h2>Typical anatomy tour <small>start here with families</small></h2><div class="grid" id="tour"></div></section>
+</main>
+
+<style>
+#detail{display:none;padding-bottom:30px}
+body.d #home,body.d .top{display:none}body.d #detail{display:block}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
+.bar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-block:10px}
+.btn{height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px;white-space:nowrap}
+.btn.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.btn.pri{background:var(--rose);border-color:var(--rose);color:#fff}
+.sp{flex:1}
+.dh{padding:22px 0 12px}
+.dh h2{font-size:clamp(30px,4vw,44px);font-weight:900}
+.dh .aka{color:var(--mute);font-weight:700;margin-top:6px}
+.tag{display:inline-block;background:var(--soft);border-radius:12px;padding:2px 10px;font-size:13px;font-weight:800;margin-right:6px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pane{background:var(--paper);border-radius:22px;overflow:hidden;border:2px solid #F0DCE3;color:#3C2A3F}
+.pane.ab{border-color:#F2C46B}
+.pane h3{font-size:18px;font-weight:900;padding:12px 16px 0;display:flex;align-items:center;gap:8px}
+.pane h3 i{width:12px;height:12px;border-radius:50%;background:#9CCB9E;display:inline-block}
+.pane.ab h3 i{background:#F2A93B}
+.pane svg{display:block;width:100%;height:auto}
+.lead{font-size:18px;max-width:70ch;margin:18px 0 0}
+@media(max-width:620px){.pair{grid-template-columns:1fr}.bar{position:static}.btn{padding:0 12px}}
+body.present .bar,body.present .dh,body.present .notes,body.present .lead,body.present footer{display:none}
+body.present #detail{padding:12px}
+body.present .pair{max-width:none;min-height:96vh;align-items:center}
+.xp{display:none;position:fixed;top:12px;right:12px;z-index:9}
+body.present .xp{display:block}
+</style>
+<section id="detail">
+  <div class="bar"><div class="wrap">
+    <button class="btn" id="back">← All conditions</button>
+    <button class="btn" id="prev" aria-label="Previous">‹ Prev</button>
+    <button class="btn" id="next" aria-label="Next">Next ›</button>
+    <span class="sp"></span>
+    <button class="btn on" id="tL" aria-pressed="true">Labels</button>
+    <button class="btn on" id="tH" aria-pressed="true">Circle the difference</button>
+    <button class="btn" id="tP" aria-pressed="false">Family view</button>
+    <button class="btn pri" id="pres">Present</button>
+  </div></div>
+  <div class="wrap">
+    <div class="dh" id="dh"></div>
+    <div class="pair" id="pair"></div>
+    <p class="lead" id="lead"></p>
+    <div id="notes"></div>
+  </div>
+  <button class="btn pri xp" id="xp">Exit present ✕</button>
+</section>
+
+<style>
+.notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px 20px}
+.box h3{font-size:20px;font-weight:900;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.box dl{margin:0}.box dt{font-weight:800;margin-top:12px;color:var(--rose)}.box dd{margin:2px 0 0}
+.box ul{margin:4px 0 0;padding-left:20px}
+.fam{background:var(--soft);border-color:transparent}
+body.patient .clin{display:none}body.patient .notes{grid-template-columns:1fr}
+.small{font-size:13px;color:var(--mute)}
+.cbtn{height:40px;font-size:13px}
+.also{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(max-width:820px){.notes{grid-template-columns:1fr}}
+footer{padding:26px 0 40px;font-size:13px;color:var(--mute)}
+/* drawing */
+.lb text{font:800 14px Nunito,sans-serif;fill:#3C2A3F;paint-order:stroke;stroke:#FFF9F5;stroke-width:5px;stroke-linejoin:round}
+.lb path{stroke:#3C2A3F;stroke-width:1.6;fill:none}.lb circle{fill:#3C2A3F}
+.ttl{font:900 15px Nunito,sans-serif;fill:#563A62}
+.hl{fill:none;stroke:#F2A93B;stroke-width:4;stroke-dasharray:9 7;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{stroke-opacity:.35}}
+.nolab .lb,.nohl .hl{display:none}
+</style>
+<footer class="wrap">Educational illustrations — simplified and not to scale. Frequencies and timing are approximate summaries of common US guidance (ACOG/SMFM and others) and should be checked against current guidelines and your center’s protocols. Not a substitute for individualized counseling.</footer>
+
+<script>
+{
+const O='#8b5a6e',SK='#FFDCC9',VB='-70 -5 540 410';
+const L=(x,y,tx,ty,t,a='start')=>{const ls=t.split('|'),dx=a==='end'?-5:a==='start'?5:0;const oy=a==='middle'?(ty<y?-4-(ls.length-1)*16:14):5-(ls.length-1)*8;return `<g class="lb"><path d="M${x} ${y}L${tx} ${ty}"/><circle cx="${x}" cy="${y}" r="3.5"/><text x="${tx+dx}" y="${ty+oy}" text-anchor="${a}">${ls.map((l,i)=>`<tspan x="${tx+dx}" dy="${i?16:0}">${l}</tspan>`).join('')}</text></g>`};
+const H=(cx,cy,rx,ry)=>`<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
+const limb=(d,w,c=SK)=>`<path d="${d}" fill="none" stroke="${O}" stroke-width="${w+6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const tube=(d,w,c,o)=>`<path d="${d}" fill="none" stroke="${o}" stroke-width="${w+6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const T=(t,x,y)=>`<text class="ttl" x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+
+/* ---------- WHOLE BABY ---------- */
+function fetus(v){
+  let s=`<ellipse cx="200" cy="205" rx="190" ry="190" fill="#DDF0FA" stroke="#E7A3B5" stroke-width="6"/>`;
+  const pin=v==='hydrops'?298:v==='fgr'?342:325;
+  s+=`<path d="M352 100Q402 205 352 310Q${pin} 205 352 100Z" fill="${v==='fgr'?'#F2C2CD':'#E98BA0'}" stroke="#C9617A" stroke-width="3"/><path d="M366 140q-8 20 0 40M368 200q-8 20 0 40M366 255q-6 14 0 28" stroke="#C9617A" stroke-width="2" fill="none" opacity=".6"/>`;
+  const sh=v==='dysplasia',R=sh?74:66;let f='';
+  if(v==='hydrops')f+=`<ellipse cx="200" cy="240" rx="86" ry="98" transform="rotate(-15 200 240)" fill="#C6E6F8" stroke="#6FA8D6" stroke-width="2" stroke-dasharray="6 5"/><circle cx="258" cy="125" r="80" fill="#C6E6F8" stroke="#6FA8D6" stroke-width="2" stroke-dasharray="6 5"/>`;
+  if(v==='sct')f+=`<circle cx="156" cy="342" r="36" fill="#E8BCE3" stroke="#A86BA3" stroke-width="3"/><circle cx="145" cy="333" r="9" fill="#F6E2F4"/><circle cx="168" cy="353" r="7" fill="#F6E2F4"/><circle cx="160" cy="326" r="5" fill="#F6E2F4"/>`;
+  const legs=limb('M212 298L292 290L262 340',28)+`<ellipse cx="266" cy="346" rx="22" ry="11" fill="${SK}" stroke="${O}" stroke-width="3"/>`;
+  f+=sh?`<g transform="translate(212 298) scale(.56) translate(-212 -298)">${legs}</g>`:legs;
+  f+=`<ellipse cx="200" cy="240" rx="${sh?62:70}" ry="82" transform="rotate(-15 200 240)" fill="${SK}" stroke="${O}" stroke-width="3"/>`;
+  for(let i=0;i<10;i++){const t=i/9,x=(1-t)**2*165+2*(1-t)*t*118+t*t*160,y=(1-t)**2*172+2*(1-t)*t*245+t*t*318;f+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#F2BCA8"/>`}
+  if(v==='hydrops')f+=`<ellipse cx="232" cy="268" rx="26" ry="18" fill="#A9D8F5"/><ellipse cx="222" cy="200" rx="18" ry="10" fill="#A9D8F5"/>`;
+  if(v==='hygroma')f+=`<ellipse cx="184" cy="160" rx="32" ry="40" fill="#CFEAFB" stroke="#6FA8D6" stroke-width="3"/><path d="M168 128L178 194M188 121L194 199M202 136L160 172" stroke="#6FA8D6" stroke-width="2"/>`;
+  if(v==='anen')f+=`<path d="M194 138Q200 196 258 196Q316 196 322 138Q300 118 258 122Q214 118 194 138Z" fill="${SK}" stroke="${O}" stroke-width="3"/>`;
+  else f+=`<circle cx="258" cy="125" r="${R}" fill="${SK}" stroke="${O}" stroke-width="3"/><path d="M250 ${129-R}q6 -14 18 -6" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  f+=`<g transform="translate(0 ${v==='anen'?38:0})"><ellipse cx="236" cy="130" rx="9" ry="13" fill="${SK}" stroke="${O}" stroke-width="2.5"/><path d="M276 112q10 8 20 0" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="298" cy="134" rx="10" ry="6" fill="#F6A5B5" opacity=".6"/><path d="M298 152q8 6 16 -2" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  const arm=limb('M244 205Q296 238 300 182',22)+`<circle cx="300" cy="176" r="12" fill="${SK}" stroke="${O}" stroke-width="3"/>`;
+  f+=sh?`<g transform="translate(244 205) scale(.56) translate(-244 -205)">${arm}</g>`:arm;
+  if(v==='mmc')f+=`<ellipse cx="126" cy="280" rx="20" ry="16" fill="#FFF4F7" fill-opacity=".95" stroke="#A88BC6" stroke-width="3"/><path d="M120 273q4 6 0 13M129 272q4 7 0 15" stroke="#E8B54A" stroke-width="2.5" fill="none"/>`;
+  const fg=v==='fgr';
+  s+=fg?`<g transform="translate(205 215) scale(.76) translate(-205 -215)">${f}</g>`:f;
+  const om=v==='omphalocele';let [sx,sy]=om?[300,279]:[268,262];
+  if(fg){sx=205+.76*(sx-205);sy=215+.76*(sy-215)}
+  const cd=`M${sx} ${sy}C${sx+32} ${sy+58} 330 300 338 232`;
+  s+=tube(cd,8,'#A9D6F5','#6FA8D6')+`<path d="${cd}" fill="none" stroke="#E06666" stroke-width="2" stroke-dasharray="6 6"/>`;
+  if(om)s+=`<ellipse cx="293" cy="256" rx="30" ry="27" fill="#FFF4F7" fill-opacity=".92" stroke="#A88BC6" stroke-width="3"/><ellipse cx="291" cy="264" rx="17" ry="11" fill="#B9775F"/><circle cx="282" cy="245" r="7" fill="#F7B9B9" stroke="#D98989"/><circle cx="298" cy="243" r="7" fill="#F7B9B9" stroke="#D98989"/><circle cx="309" cy="257" r="6" fill="#F7B9B9" stroke="#D98989"/>`;
+  if(v==='gastro')[[292,250,20],[311,240,-30],[304,263,10],[325,254,40],[320,274,-15],[290,272,30]].forEach(([x,y,r])=>s+=`<ellipse cx="${x}" cy="${y}" rx="12" ry="8" transform="rotate(${r} ${x} ${y})" fill="#F4A9AC" stroke="#C9617A" stroke-width="2.5"/>`);
+  if(fg)s+=`<rect x="-66" y="312" width="124" height="86" rx="12" fill="#fff" stroke="#C9B6C9" stroke-width="2"/>${T('Cord Doppler',-4,332)}<path d="M-56 386H48" stroke="#C9B6C9" stroke-width="1.5"/><path d="M-56 386L-48 346L-38 386H-26L-18 346L-8 386H4L12 346L22 386H44" fill="none" stroke="#E06666" stroke-width="3" stroke-linejoin="round"/>`;
+  const hide=new Set({omphalocele:'C',sct:'S',hydrops:'PC',dysplasia:'S',fgr:'PS'}[v]||'');
+  const B={P:L(366,150,400,40,'Placenta','middle'),C:L(312,294,400,372,'Umbilical cord','middle'),F:L(60,120,-62,40,'Amniotic fluid','start'),S:L(138,250,-20,330,'Spine','middle')};
+  for(const k in B)if(!hide.has(k))s+=B[k];
+  s+=({
+    anen:L(258,126,180,40,'Top of skull & brain|did not form','middle')+H(258,130,72,22),
+    mmc:L(108,284,-62,250,'Open spine with|small fluid sac','start')+H(126,280,32,28),
+    sct:L(128,356,-12,372,'Growth at|the tailbone','middle')+H(156,342,46,46),
+    hygroma:L(160,150,-62,105,'Fluid sac behind|the neck','start')+H(184,160,42,50),
+    hydrops:L(124,215,-62,150,'Puffy skin','start')+L(244,272,400,372,'Fluid in belly|& chest','middle')+L(334,205,400,40,'Thick placenta','middle')+H(215,200,120,150),
+    dysplasia:L(236,300,-10,372,'Short arms & legs','middle')+L(186,212,-62,150,'Small chest','start')+H(255,300,62,42)+H(266,198,44,32),
+    fgr:L(185,220,-62,140,'Smaller baby','start')+L(344,150,400,40,'Smaller placenta','middle')+H(205,215,130,150),
+    omphalocele:L(316,262,400,316,'Sac holds|liver & bowel','middle')+L(306,300,400,388,'Cord joins the sac','middle')+H(293,256,42,40),
+    gastro:L(322,262,400,316,'Bowel floating out,|no covering','middle')+H(308,258,36,34)
+  }[v]||'');
+  return s;
+}
+
+/* ---------- BRAIN (seen from above) ---------- */
+function brain(v){
+  let s=`<ellipse cx="200" cy="200" rx="142" ry="168" fill="#FFF1E6" stroke="#D9B38C" stroke-width="9"/><ellipse cx="200" cy="200" rx="128" ry="154" fill="#F9CAD4" stroke="#D98FA3" stroke-width="3"/><path d="M110 110q15 -10 25 5M100 200q15 10 25 -5M290 110q-15 -10 -25 5M300 200q-15 10 -25 -5M118 290q15 -8 25 6M282 290q-15 -8 -25 6" stroke="#E5A5B6" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if(v!=='hpe')s+=`<path d="M200 48V262" stroke="#D98FA3" stroke-width="3"/>`;
+  if(v!=='acc'&&v!=='hpe')s+=`<rect x="190" y="108" width="20" height="30" rx="7" fill="#BFE3F7" stroke="#6FA8D6" stroke-width="2"/>`;
+  const V={normal:k=>`M${200+k*14} 95Q${200+k*48} 110 ${200+k*46} 190Q${200+k*46} 245 ${200+k*30} 238Q${200+k*20} 170 ${200+k*14} 95Z`,
+    vm:k=>`M${200+k*14} 92Q${200+k*90} 105 ${200+k*86} 205Q${200+k*82} 268 ${200+k*42} 258Q${200+k*24} 175 ${200+k*14} 92Z`,
+    acc:k=>`M${200+k*40} 92Q${200+k*58} 100 ${200+k*58} 165Q${200+k*84} 245 ${200+k*52} 256Q${200+k*34} 210 ${200+k*40} 92Z`};
+  const vf=V[v]||V.normal;
+  if(v==='hpe')s+=`<path d="M118 235Q105 105 200 98Q295 105 282 235Q250 195 200 195Q150 195 118 235Z" fill="#BFE3F7" stroke="#6FA8D6" stroke-width="2.5"/>`;
+  else{for(const k of[-1,1]){s+=`<path d="${vf(k)}" fill="#BFE3F7" stroke="#6FA8D6" stroke-width="2.5"/>`;const cx=200+k*(v==='vm'?62:v==='acc'?56:40),cy=v==='vm'?238:215;s+=`<ellipse cx="${cx}" cy="${cy}" rx="8" ry="14" fill="#EF8FA8"/>`}}
+  if(v==='acc')s+=`<ellipse cx="200" cy="168" rx="9" ry="24" fill="#BFE3F7" stroke="#6FA8D6" stroke-width="2"/>`;
+  if(v==='cpc')s+=`<circle cx="240" cy="212" r="7" fill="#EAF7FF" stroke="#4F86C6" stroke-width="2"/>`;
+  s+=v==='hpe'?`<ellipse cx="200" cy="218" rx="32" ry="18" fill="#EBA9B9" stroke="#D98FA3" stroke-width="2"/>`:`<ellipse cx="184" cy="205" rx="14" ry="20" fill="#EBA9B9" stroke="#D98FA3" stroke-width="2"/><ellipse cx="216" cy="205" rx="14" ry="20" fill="#EBA9B9" stroke="#D98FA3" stroke-width="2"/>`;
+  if(v==='dw')s+=`<ellipse cx="200" cy="322" rx="58" ry="32" fill="#BFE3F7" stroke="#6FA8D6" stroke-width="2.5"/><circle cx="146" cy="298" r="24" fill="#E7A6C6" stroke="#C77AA0" stroke-width="2"/><circle cx="254" cy="298" r="24" fill="#E7A6C6" stroke="#C77AA0" stroke-width="2"/><ellipse cx="200" cy="282" rx="8" ry="9" fill="#D886AE"/>`;
+  else s+=`<ellipse cx="200" cy="338" rx="30" ry="10" fill="#BFE3F7" stroke="#6FA8D6" stroke-width="2"/><circle cx="168" cy="300" r="30" fill="#E7A6C6" stroke="#C77AA0" stroke-width="2"/><circle cx="232" cy="300" r="30" fill="#E7A6C6" stroke="#C77AA0" stroke-width="2"/><ellipse cx="200" cy="298" rx="13" ry="26" fill="#D886AE" stroke="#C77AA0" stroke-width="2"/>`;
+  s+=`<g class="lb"><text x="200" y="20" text-anchor="middle">Front</text><text x="200" y="398" text-anchor="middle">Back</text></g>`;
+  const hide=new Set({vm:'V',acc:'CVM',hpe:'CMVT',dw:'GK',cpc:'P'}[v]||'');
+  const B={M:L(200,70,260,48,'Midline','start'),C:L(208,122,262,90,'Cavum septi pellucidi','start'),V:L(150,150,60,110,'Ventricle','end'),P:L(160,215,56,250,'Choroid plexus','end'),T:L(222,205,350,214,'Thalamus','start'),G:L(250,296,350,288,'Cerebellum','start'),K:L(226,340,320,372,'Cisterna magna','start')};
+  for(const k in B)if(!hide.has(k))s+=B[k];
+  s+=({vm:L(272,200,340,150,'Enlarged|ventricles','start')+H(200,180,106,100),
+    dw:L(244,332,330,372,'Fluid cyst at|the back','start')+L(200,282,350,270,'Small or missing|middle (vermis)','start')+H(200,308,78,50),
+    acc:L(256,160,330,130,'“Teardrop”|ventricles','start')+L(200,112,262,62,'No cavum septi|pellucidi','start')+H(200,175,82,100),
+    hpe:L(200,112,262,62,'One shared ventricle','start')+L(226,218,340,214,'Fused middle','start')+H(200,170,100,90),
+    cpc:L(244,214,350,214,'Tiny fluid bubble','start')+L(160,215,56,250,'Choroid plexus','end')+H(240,212,18,18)}[v]||'');
+  return s;
+}
+
+/* ---------- FACE ---------- */
+function face(v){
+  let s=`<ellipse cx="62" cy="200" rx="18" ry="28" fill="${SK}" stroke="${O}" stroke-width="3"/><ellipse cx="338" cy="200" rx="18" ry="28" fill="${SK}" stroke="${O}" stroke-width="3"/><circle cx="200" cy="200" r="140" fill="${SK}" stroke="${O}" stroke-width="4"/><path d="M188 64q10 -22 28 -6q-12 -2 -14 12" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M125 170Q150 188 175 170M225 170Q250 188 275 170" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M132 178l-5 8M150 182v9M168 178l5 8M232 178l-5 8M250 182v9M268 178l5 8" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="118" cy="228" rx="22" ry="13" fill="#F6A5B5" opacity=".55"/><ellipse cx="282" cy="228" rx="22" ry="13" fill="#F6A5B5" opacity=".55"/><path d="M182 220Q200 250 218 220" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  s+=`<ellipse cx="212" cy="236" rx="7" ry="4" fill="#C9617A"/>`;
+  s+=v==='cleft'?`<ellipse cx="186" cy="238" rx="11" ry="3.5" fill="#C9617A"/>`:`<ellipse cx="188" cy="236" rx="7" ry="4" fill="#C9617A"/>`;
+  s+=`<path d="M162 274Q200 302 238 274Q200 292 162 274Z" fill="#F5B3BA" stroke="#C9617A" stroke-width="2.5"/>`;
+  if(v==='cleft')s+=`<path d="M182 262Q186 252 189 242Q194 252 195 266L193 281L186 279Z" fill="#B65A74"/><path d="M158 270Q172 260 182 262L186 279Q170 281 158 270Z" fill="#F09AA4" stroke="#C9617A" stroke-width="2.5"/><path d="M195 266Q201 268 208 264Q222 258 242 270Q216 285 193 281Z" fill="#F09AA4" stroke="#C9617A" stroke-width="2.5"/>`;
+  else s+=`<path d="M158 270Q178 258 192 264Q200 268 208 264Q222 258 242 270Q200 286 158 270Z" fill="#F09AA4" stroke="#C9617A" stroke-width="2.5"/><path d="M195 244v18M205 244v18" stroke="#E7B3A6" stroke-width="2"/>`;
+  s+=L(214,236,350,236,'Nose','start')+(v==='cleft'?L(188,272,130,372,'Gap in the upper lip','middle')+L(182,238,40,130,'Flatter nostril','end')+H(189,258,30,38):L(220,270,270,370,'Upper lip, one|smooth curve','middle'))+L(150,176,40,90,'Eyes (closed)','end');
+  return s;
+}
+
+/* ---------- HEART ---------- */
+function heart(v){
+  const BL='#8EC1EE',BO='#4F86C6',RD='#F3A0A0',RO='#D35F6B',PU='#C9AEE6',PO='#8E6CBF';
+  let s=`<path d="M100 150Q98 95 160 100Q200 82 245 100Q306 95 306 160Q312 250 252 330Q222 362 196 346Q108 300 100 150Z" fill="#F6CFC9" stroke="#C9617A" stroke-width="3"/>`;
+  const hl=v==='hlhs';
+  s+=`<ellipse cx="150" cy="165" rx="40" ry="35" fill="${BL}" stroke="${BO}" stroke-width="3"/>`;
+  s+=`<ellipse cx="252" cy="162" rx="${hl?28:38}" ry="${hl?24:32}" fill="${RD}" stroke="${RO}" stroke-width="3"/>`;
+  s+=`<ellipse cx="155" cy="257" rx="42" ry="55" fill="${BL}" stroke="${BO}" stroke-width="${v==='tof'?10:3}"/>`;
+  s+=hl?`<ellipse cx="250" cy="284" rx="15" ry="24" fill="${RD}" stroke="${RO}" stroke-width="3"/>`:`<ellipse cx="249" cy="258" rx="42" ry="62" fill="${RD}" stroke="${RO}" stroke-width="3"/>`;
+  if(v==='avsd')s+=`<ellipse cx="200" cy="207" rx="26" ry="32" fill="${PU}" stroke="${PO}" stroke-width="2.5"/><path d="M122 207H278" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+  else{s+=`<path d="M128 207H172" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M${hl?240:228} 207H${hl?260:272}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><ellipse cx="200" cy="165" rx="6" ry="10" fill="${PU}" stroke="${PO}" stroke-width="2"/>`}
+  if(v==='vsd')s+=`<ellipse cx="201" cy="262" rx="13" ry="9" fill="${PU}" stroke="${PO}" stroke-width="2"/>`;
+  if(v==='tof')s+=`<ellipse cx="201" cy="224" rx="16" ry="10" fill="${PU}" stroke="${PO}" stroke-width="2"/>`;
+  if(v==='eif')s+=`<circle cx="252" cy="262" r="7" fill="#fff" stroke="#F2C14E" stroke-width="3"/>`;
+  if(v==='tga'){
+    s+=tube('M250 88L215 70M250 88L290 72',10,RD,RO)+tube('M238 212C242 160 246 120 250 86',18,RD,RO)+tube('M164 212C158 160 160 110 172 80C188 45 290 45 300 92L300 160',18,BL,BO);
+  }else{
+    const pw=v==='tof'?7:hl?20:18,aw=hl?7:v==='tof'?24:20;
+    const ad=v==='tof'?'M201 212C206 150 214 108 224 78C236 40 300 42 305 92L305 160':hl?'M246 262C246 200 226 120 228 84C238 44 300 42 305 92L305 160':'M232 212C240 150 214 108 224 78C236 40 300 42 305 92L305 160';
+    s+=`<path d="M168 88Q235 115 302 112" stroke="#B39DDB" stroke-width="6" fill="none"/>`+tube('M162 84L118 66M162 84L205 70',v==='tof'?5:11,BL,BO)+tube(ad,aw,RD,RO)+tube('M170 212C165 160 176 118 162 82',pw,BL,BO);
+  }
+  const hide=new Set({hlhs:'vd',tga:'pad',tof:'pd',avsd:'f'}[v]||'');
+  const B={a:L(138,160,92,120,'Right atrium','end'),r:L(140,265,92,300,'Right ventricle','end'),l:L(262,150,320,175,'Left atrium','start'),v:L(262,282,320,300,'Left ventricle','start'),A:L(305,130,345,130,'Aorta','start'),p:L(160,80,92,50,'Pulmonary artery','end'),f:L(200,162,320,215,'Foramen ovale|(normal before birth)','start'),d:L(236,104,236,24,'Ductus arteriosus (normal before birth)','middle')};
+  if(v==='tga')delete B.A;
+  for(const k in B)if(!hide.has(k))s+=B[k];
+  s+=({
+    hlhs:L(250,290,320,300,'Very small left pump','start')+L(238,150,236,24,'Small aorta','middle')+H(250,240,46,84),
+    tof:L(207,226,320,250,'Hole between pumps','start')+L(166,150,92,180,'Narrow lung artery','end')+L(212,140,236,24,'Aorta sits over the hole','middle')+L(118,262,92,240,'Thick wall','end')+H(200,200,44,48),
+    tga:L(168,110,92,60,'Aorta comes from|the right pump','end')+L(246,140,320,135,'Lung artery from|the left pump','start')+L(205,150,205,24,'Arteries run side by side, not crossed','middle')+H(206,145,72,80),
+    vsd:L(208,264,320,250,'Hole between|the pumps','start')+H(201,262,26,22),
+    avsd:L(206,196,320,215,'Hole in the|center of the heart','start')+L(275,207,320,255,'One shared valve','start')+H(200,207,54,46),
+    eif:L(258,262,320,245,'Bright spot (not a|heart defect)','start')+H(252,262,18,18)
+  }[v]||'');
+  return s;
+}
+
+/* ---------- CHEST & BELLY ---------- */
+function hrt(x,y){return `<path d="M${x} ${y+28}C${x-36} ${y+2} ${x-30} ${y-32} ${x-8} ${y-25}C${x} ${y-40} ${x+32} ${y-34} ${x+28} ${y-10}C${x+28} ${y+10} ${x+10} ${y+22} ${x} ${y+28}Z" fill="#F08A8A" stroke="#C9617A" stroke-width="3"/>`}
+function torso(v){
+  let s=`<path d="M115 55Q200 25 285 55Q330 200 300 365Q200 395 100 365Q70 200 115 55Z" fill="${SK}" stroke="${O}" stroke-width="3"/>`;
+  const LU='fill="#F9C3D0" stroke="#D98FA3" stroke-width="3"';
+  const cdh=v==='cdh',cp=v==='cpam';
+  s+=`<ellipse cx="${cdh||cp?140:148}" cy="130" rx="${cdh||cp?33:40}" ry="${cdh||cp?56:62}" ${LU}/>`;
+  if(cdh)s+=`<ellipse cx="270" cy="82" rx="18" ry="24" ${LU}/>`;
+  else s+=`<ellipse cx="${cp?256:252}" cy="130" rx="${cp?48:38}" ry="${cp?66:60}" ${LU}/>`;
+  if(cp)[[256,118,18],[242,150,12],[266,156,11],[248,92,9],[272,128,8]].forEach(([x,y,r])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#E8F6FF" stroke="#6FA8D6" stroke-width="2.5"/>`);
+  s+=v==='ea'?`<path d="M200 40V84" stroke="#E3A07E" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="92" r="11" fill="#F1C39F" stroke="#C98A5E" stroke-width="2.5"/>`:`<path d="M200 40V110Q214 188 ${cdh?246:244} ${cdh?140:215}" stroke="#E3A07E" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  s+=hrt(cdh||cp?168:208,150);
+  s+=`<path d="M105 206Q150 190 205 205Q200 252 150 258Q110 252 105 206Z" fill="#C98B6F" stroke="#9C6449" stroke-width="2.5"/>`;
+  s+=cdh?`<path d="M100 200Q150 180 200 195Q215 192 222 190M288 198L300 202" stroke="#C9617A" stroke-width="5" fill="none" stroke-linecap="round"/>`:`<path d="M100 200Q150 180 200 195Q250 180 300 200" stroke="#C9617A" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const ST='fill="#CDB4E6" stroke="#8E6CBF" stroke-width="2.5"';
+  if(cdh)s+=`<ellipse cx="248" cy="140" rx="26" ry="20" ${ST}/>`;
+  else if(v==='duod')s+=`<ellipse cx="250" cy="222" rx="25" ry="19" ${ST}/><path d="M226 228h-6" stroke="#8E6CBF" stroke-width="5"/><ellipse cx="206" cy="232" rx="17" ry="15" ${ST}/>`;
+  else if(v==='ea')s+=`<ellipse cx="255" cy="222" rx="7" ry="5" ${ST}/>`;
+  else s+=`<ellipse cx="255" cy="225" rx="26" ry="18" ${ST}/>`;
+  let B=[[165,280],[195,272],[225,282],[252,272],[175,305],[205,300],[235,308],[185,330],[220,330]];
+  if(cdh)B=B.slice(3);
+  const ec=v==='echo',sm=v==='duod';
+  B.forEach(([x,y])=>s+=`<ellipse cx="${x}" cy="${y}" rx="${sm?10:16}" ry="${sm?7:11}" fill="${ec?'#FFFFFF':'#F7BDBD'}" stroke="${ec?'#E9C46A':'#D98989'}" stroke-width="${ec?3:2}"/>`);
+  if(cdh)[[240,172],[264,176],[226,114]].forEach(([x,y])=>s+=`<ellipse cx="${x}" cy="${y}" rx="14" ry="10" fill="#F7BDBD" stroke="#D98989" stroke-width="2"/>`);
+  s+=`<ellipse cx="200" cy="352" rx="20" ry="14" fill="#BFE3F7" stroke="#6FA8D6" stroke-width="2"/>`;
+  const hide=new Set({cdh:'lhs',cpam:'lh',duod:'s',ea:'s',echo:'b'}[v]||'');
+  const Bl={l:L(124,110,70,80,'Lung','end'),h:L(214,150,330,120,'Heart','start'),d:L(118,196,70,196,'Diaphragm','end'),v:L(140,228,70,250,'Liver','end'),s:L(268,222,330,215,'Stomach','start'),b:L(240,306,330,300,'Bowel','start'),u:L(214,354,330,360,'Bladder','start')};
+  for(const k in Bl)if(!hide.has(k))s+=Bl[k];
+  s+=({
+    cdh:L(256,136,330,145,'Stomach in|the chest','start')+L(266,180,330,205,'Bowel in chest','start')+L(255,196,330,240,'Gap in diaphragm','start')+L(276,76,330,62,'Small lung','start')+L(152,150,70,140,'Heart|pushed over','end')+H(250,152,52,62),
+    cpam:L(262,120,330,92,'Lung area with|small cysts','start')+L(152,150,70,140,'Heart|pushed over','end')+H(256,130,58,74),
+    duod:L(230,224,330,212,'“Double bubble”:|stomach + blocked|duodenum','start')+H(228,228,54,30),
+    ea:L(210,92,330,80,'Food tube ends|in a pouch','start')+L(260,222,330,222,'Tiny stomach','start')+H(200,92,22,22)+H(255,222,20,16),
+    echo:L(240,306,330,300,'Bowel looks bright,|like bone','start')+H(205,300,64,42)
+  }[v]||'');
+  return s;
+}
+
+/* ---------- KIDNEYS & BLADDER ---------- */
+function kid(cx,cy,d,o={}){
+  const p=`M${cx} ${cy-48}C${cx-d*38} ${cy-48} ${cx-d*38} ${cy+48} ${cx} ${cy+48}C${cx+d*22} ${cy+48} ${cx+d*26} ${cy+20} ${cx+d*14} ${cy+8}C${cx+d*8} ${cy} ${cx+d*8} ${cy} ${cx+d*14} ${cy-8}C${cx+d*26} ${cy-20} ${cx+d*22} ${cy-48} ${cx} ${cy-48}Z`;
+  if(o.absent)return `<path d="${p}" fill="none" stroke="#B9A0A8" stroke-width="2.5" stroke-dasharray="6 6"/><ellipse cx="${cx}" cy="${cy}" rx="24" ry="8" fill="#F3D27A" stroke="#C9A84A" stroke-width="2"/>`;
+  let s=`<path d="M${cx-18} ${cy-44}Q${cx} ${cy-72} ${cx+18} ${cy-44}Z" fill="#F3D27A" stroke="#C9A84A" stroke-width="2"/><path d="${p}" fill="${o.bright?'#E9A99B':'#D98373'}" stroke="#A8584A" stroke-width="3"/>`;
+  const h=o.hydro||0;
+  s+=h?`<ellipse cx="${cx+d*4}" cy="${cy}" rx="${8+h*7}" ry="${12+h*12}" fill="#BFE3F7" stroke="#4F86C6" stroke-width="2"/>`+(h>1?`<circle cx="${cx-d*14}" cy="${cy-22}" r="7" fill="#BFE3F7" stroke="#4F86C6" stroke-width="2"/><circle cx="${cx-d*14}" cy="${cy+22}" r="7" fill="#BFE3F7" stroke="#4F86C6" stroke-width="2"/>`:''):`<ellipse cx="${cx+d*6}" cy="${cy}" rx="7" ry="12" fill="#FCE3DC"/>`;
+  return s;
+}
+function gu(v){
+  let s='';for(let i=0;i<10;i++)s+=`<rect x="189" y="${48+i*30}" width="22" height="22" rx="6" fill="#FFF6E5" stroke="#D9C3A0" stroke-width="2"/>`;
+  const lu=v==='luto',UR='stroke="#E6B07A" stroke-width="4" fill="none"';
+  if(v==='bra')s+=kid(135,150,1,{absent:1})+kid(265,150,-1,{absent:1})+`<ellipse cx="200" cy="335" rx="30" ry="24" fill="none" stroke="#B9A0A8" stroke-width="2.5" stroke-dasharray="6 6"/>`;
+  else{
+    if(v==='mcdk'){s+=kid(135,150,1)+`<path d="M149 154Q145 240 182 312" ${UR}/>`;[[255,120,16],[280,135,14],[262,152,18],[286,166,12],[254,182,14],[276,194,11],[244,150,9],[268,102,8]].forEach(([x,y,r])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#E8F6FF" stroke="#6FA8D6" stroke-width="2.5"/>`)}
+    else if(lu){for(const[cx,d]of[[135,1],[265,-1]])s+=kid(cx,150,d,{hydro:2,bright:1})+tube(`M${cx+d*14} 156q${d*26} 30 0 52q${-d*22} 26 ${d*12} 58L${200-d*40} 262`,9,'#BFE3F7','#4F86C6')}
+    else{s+=kid(135,150,1,{hydro:v==='hydro'?2:0})+kid(265,150,-1,{hydro:v==='hydro'?1:0})+`<path d="M149 154Q145 240 182 312" ${UR}/><path d="M251 154Q255 240 218 312" ${UR}/>`}
+    s+=lu?`<path d="M188 352L200 384L212 352Z" fill="#BFE3F7" stroke="#4F86C6" stroke-width="2.5"/><ellipse cx="200" cy="300" rx="64" ry="56" fill="#BFE3F7" stroke="#4F86C6" stroke-width="7"/>`:`<ellipse cx="200" cy="335" rx="30" ry="24" fill="#BFE3F7" stroke="#6FA8D6" stroke-width="2.5"/>`;
+  }
+  const f={bra:.03,luto:.08}[v]??.62,h=244*f;
+  s+=`<rect x="352" y="70" width="40" height="250" rx="20" fill="#fff" stroke="#9CCBEB" stroke-width="3"/><rect x="356" y="${316-h}" width="32" height="${Math.max(h,6)}" rx="16" fill="#8EC1EE"/>`;
+  s+=`<g class="lb"><text x="372" y="345" text-anchor="middle">Amniotic fluid</text><text x="372" y="362" text-anchor="middle">${{bra:'almost none',luto:'very low'}[v]||'normal'}</text></g>`;
+  const hide=new Set({bra:'kaubs',mcdk:'s',luto:'kub',hydro:'k'}[v]||'');
+  const B={k:L(108,150,60,160,'Kidney','end'),a:L(128,100,60,90,'Adrenal gland','end'),u:L(152,240,60,240,'Ureter','end'),b:L(172,336,60,330,'Bladder','end'),s:L(212,60,240,24,'Spine','start')};
+  for(const k in B)if(!hide.has(k))s+=B[k];
+  s+=({bra:L(265,112,262,40,'No kidneys seen','middle')+L(112,150,60,170,'Flat adrenal','end')+L(170,335,60,330,'No bladder seen','end')+H(200,160,112,64),
+    mcdk:L(262,110,262,40,'Kidney replaced by cysts','middle')+H(266,152,42,62),
+    hydro:L(140,150,108,40,'Widened collecting|area of kidney','middle')+H(136,150,40,56),
+    luto:L(200,345,110,388,'Very large bladder','middle')+L(206,376,280,388,'“Keyhole”','middle')+L(140,150,135,40,'Swollen kidneys & tubes','middle')+H(200,300,74,66)}[v]||'');
+  return s;
+}
+
+/* ---------- UTERUS & PLACENTA ---------- */
+function uterus(v){
+  let s=`<ellipse cx="318" cy="350" rx="40" ry="22" fill="#FFE8A3" stroke="#D9B44A" stroke-width="2.5"/><path d="M200 30Q340 30 345 170Q345 260 245 320L235 372L165 372L155 320Q55 260 55 170Q60 30 200 30Z" fill="#F3C1C8" stroke="#C9617A" stroke-width="4"/><path d="M200 50Q320 52 325 170Q322 250 228 305L218 340L182 340L172 305Q78 250 75 170Q80 52 200 50Z" fill="#DDF0FA"/><path d="M200 340V372" stroke="#C9617A" stroke-width="3"/>`;
+  const PL='fill="#E98BA0" stroke="#C9617A" stroke-width="3"',up=v==='previa'||v==='accreta';
+  if(v==='normal')s+=`<path d="M112 80Q200 38 288 80Q260 106 200 100Q140 106 112 80Z" ${PL}/>`;
+  if(v==='previa')s+=`<path d="M80 200Q100 290 182 338L218 338Q232 318 240 300Q205 306 180 290Q120 258 102 196Z" ${PL}/>`;
+  if(v==='accreta'){s+=`<path d="M290 296L306 312" stroke="#fff" stroke-width="4" stroke-dasharray="4 4"/><path d="M326 175Q324 250 228 305L218 338L188 338Q200 300 240 276Q296 240 300 175Z" ${PL}/>`;[[322,222],[314,258],[290,282],[262,298]].forEach(([x,y])=>s+=`<path d="M${x} ${y}q8 6 8 14q0 8 10 12" stroke="#9B2D4B" stroke-width="4" fill="none" stroke-linecap="round"/>`)}
+  if(v==='vasa')s+=`<path d="M80 110Q70 190 98 255Q124 215 116 125Q100 104 80 110Z" ${PL}/><path d="M255 312Q215 344 190 338Q130 322 100 252" stroke="#E06666" stroke-width="4" fill="none"/><path d="M253 306Q215 336 190 331Q134 316 106 250" stroke="#4F86C6" stroke-width="4" fill="none"/>`;
+  let fe=`<ellipse cx="195" cy="165" rx="58" ry="78" fill="${SK}" stroke="${O}" stroke-width="3"/>`+limb('M178 108Q140 86 182 70',18)+limb('M224 196Q256 226 232 252',16)+`<circle cx="200" cy="272" r="46" fill="${SK}" stroke="${O}" stroke-width="3"/><path d="M174 282q8 6 16 0" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M182 298q6 4 12 -1" stroke="${O}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  const CD='#A9D6F5',CO='#6FA8D6';
+  if(v==='vasa')fe+=tube('M226 185C292 220 282 280 255 312',7,CD,CO);
+  else if(v==='normal')fe+=tube('M200 100C240 120 180 150 226 180',7,CD,CO);
+  else if(v==='previa')fe+=tube('M150 286C110 240 250 220 226 180',7,CD,CO);
+  else fe+=tube('M258 268C300 230 250 210 226 180',7,CD,CO);
+  s+=up?`<g transform="translate(0 -26)">${fe}</g>`:fe;
+  const hide=new Set({previa:'pc',accreta:'pcb',vasa:'p'}[v]||'');
+  const B={p:L(200,64,200,16,'Placenta (high, away from the cervix)','middle'),c:L(200,360,110,386,'Cervix (opening)','middle'),w:L(64,170,40,120,'Uterus wall','end'),b:L(340,350,380,384,'Bladder','start')};
+  for(const k in B)if(!hide.has(k))s+=B[k];
+  s+=({previa:L(196,332,110,384,'Placenta covers|the cervix','middle')+H(190,316,60,32),
+    accreta:L(316,262,350,190,'Placenta grows|into the wall','start')+L(298,304,352,300,'Old C-section|scar','start')+L(340,355,370,394,'Bladder','start')+H(300,268,40,58),
+    vasa:L(255,312,346,250,'Cord attaches|to membranes','start')+L(196,338,100,382,'Unprotected vessels|over the cervix','middle')+L(92,180,10,150,'Placenta','end')+H(200,334,62,22)}[v]||'');
+  return s;
+}
+
+/* ---------- CORD ---------- */
+function cord(v){
+  const sua=v==='sua',A='fill="#8EC1EE" stroke="#4F86C6" stroke-width="3"';
+  let s=T('Cord, cut across',120,40)+T('Around the bladder',305,40);
+  s+=`<circle cx="120" cy="190" r="90" fill="#E6F4FB" stroke="#9CCBEB" stroke-width="6"/><circle cx="120" cy="158" r="28" fill="#F08A8A" stroke="#C9617A" stroke-width="3"/>`;
+  s+=sua?`<circle cx="120" cy="228" r="18" ${A}/>`:`<circle cx="88" cy="224" r="17" ${A}/><circle cx="152" cy="224" r="17" ${A}/>`;
+  s+=`<ellipse cx="305" cy="215" rx="36" ry="42" fill="#BFE3F7" stroke="#6FA8D6" stroke-width="2.5"/>`+tube('M272 320Q252 230 284 150',8,'#8EC1EE','#4F86C6');
+  if(!sua)s+=tube('M338 320Q358 230 326 150',8,'#8EC1EE','#4F86C6');
+  s+=L(132,150,226,96,'Vein (oxygen & food|to baby)','start')+L(305,215,305,370,'Baby’s bladder','middle');
+  s+=sua?L(120,246,120,330,'Only one artery','middle')+L(264,250,212,292,'One artery','end')+H(120,228,28,28)+H(266,236,22,72):L(110,236,120,330,'Two arteries (return|blood to placenta)','middle');
+  return s;
+}
+
+/* ---------- TWINS ---------- */
+function mini(cx,cy,sc,bl){return `<g transform="translate(${cx} ${cy}) scale(${sc})">${limb('M-10 60Q34 72 24 38',14)}<ellipse cx="0" cy="22" rx="40" ry="52" fill="${SK}" stroke="${O}" stroke-width="3"/>${bl?`<ellipse cx="2" cy="52" rx="${7*bl}" ry="${5*bl}" fill="#8EC1EE" stroke="#4F86C6" stroke-width="1.5"/>`:''}<circle cx="0" cy="-48" r="36" fill="${SK}" stroke="${O}" stroke-width="3"/><path d="M6 -52q7 6 14 0" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 -34q6 4 12 -2" stroke="${O}" stroke-width="2.5" fill="none" stroke-linecap="round"/>${limb('M10 2Q36 16 28 -14',12)}</g>`}
+function twins(v){
+  const tt=v==='ttts';
+  let s=`<ellipse cx="200" cy="210" rx="190" ry="185" fill="#DDF0FA" stroke="#E7A3B5" stroke-width="6"/>`;
+  if(tt)s+=`<path d="M200 120Q330 118 360 210Q350 320 260 380Q170 390 150 370Q100 330 130 260Q150 170 200 120Z" fill="#AFD9F4"/>`;
+  s+=`<path d="M60 95Q200 2 340 95Q300 128 200 120Q100 128 60 95Z" fill="#E98BA0" stroke="#C9617A" stroke-width="3"/><path d="M160 104Q200 84 240 104" stroke="#E06666" stroke-width="3" fill="none"/><path d="M168 112Q200 96 232 112" stroke="#4F86C6" stroke-width="3" fill="none"/>`;
+  if(tt)s+=`<path d="M150 82Q200 56 248 80" stroke="#563A62" stroke-width="3" fill="none"/><path d="M248 80l-12 -2l6 -10z" fill="#563A62"/>`;
+  s+=`<path d="${tt?'M200 120Q120 150 112 250Q108 340 150 372':'M200 120Q186 250 200 390'}" stroke="#9F86BA" stroke-width="3" fill="none"/>`;
+  const C='#A9D6F5',CO='#6FA8D6';
+  if(tt){s+=tube('M128 252Q150 180 150 120',5,C,CO)+tube('M280 268Q240 200 250 120',8,C,CO)+mini(140,240,.62,0)+mini(282,250,1.12,1.8)}
+  else{s+=tube('M120 262Q150 190 150 120',6,C,CO)+tube('M284 262Q250 190 250 120',6,C,CO)+mini(110,240,.9,1)+mini(282,240,.9,1)}
+  s+=L(200,40,200,12,tt?'Shared placenta: blood shifts one way':'One shared placenta','middle');
+  if(!tt)s+=L(196,330,300,388,'Thin dividing membrane','middle')+`<g class="lb"><text x="110" y="356" text-anchor="middle">Twin A</text><text x="282" y="356" text-anchor="middle">Twin B</text></g>`+L(200,105,330,140,'Shared blood|vessels','start');
+  else s+=L(130,250,10,330,'Donor: little fluid,|tiny bladder','middle')+L(300,300,380,380,'Recipient: extra|fluid, big bladder','middle')+L(118,186,0,150,'Membrane wraps|the donor','middle')+H(128,248,50,82);
+  return s;
+}
+
+/* ---------- LEGS & FEET ---------- */
+function leg(x,club){
+  let s=`<path d="M${x-30} 40Q${x-34} 150 ${x-22} 260L${x+22} 260Q${x+34} 150 ${x+30} 40Z" fill="${SK}" stroke="${O}" stroke-width="3"/>`;
+  s+=tube(`M${x-8} 56L${x-6} 250`,10,'#FFF8E7','#D9C3A0')+tube(`M${x+14} 60L${x+12} 248`,6,'#FFF8E7','#D9C3A0');
+  if(club)s+=`<path d="M${x-20} 250Q${x-60} 270 ${x-70} 320Q${x-75} 352 ${x-50} 356Q${x-30} 352 ${x-24} 320Q${x-12} 290 ${x+20} 258Z" fill="${SK}" stroke="${O}" stroke-width="3"/><path d="M${x-52} 300q6 20 -2 40" stroke="#E5B3A0" stroke-width="3" fill="none"/>`+[[-72,348],[-66,360],[-56,364],[-46,362]].map(([a,b])=>`<circle cx="${x+a}" cy="${b}" r="5" fill="${SK}" stroke="${O}" stroke-width="2"/>`).join('');
+  else s+=`<path d="M${x-24} 250Q${x-34} 300 ${x-8} 312L${x+62} 314Q${x+82} 302 ${x+64} 288Q${x+30} 280 ${x+22} 250Z" fill="${SK}" stroke="${O}" stroke-width="3"/><circle cx="${x+70}" cy="300" r="5" fill="${SK}" stroke="${O}" stroke-width="2"/>`;
+  return s;
+}
+function feet(v){
+  const c=v==='club';
+  let s=leg(110,false)+leg(280,c)+L(102,150,40,110,'Leg bones','end');
+  s+=c?L(226,320,170,392,'Foot turned in & down','middle')+L(262,200,330,120,'Sole seen in the|same view as|the leg bones','start')+H(230,312,52,58):L(330,312,360,372,'Foot lines up|with the leg','middle');
+  return s;
+}
+
+const SC={
+  fetus:{t:'Whole baby in the womb',f:fetus,n:'Baby floats in amniotic fluid. The umbilical cord connects baby’s belly button to the placenta, which brings oxygen and nourishment from mom.'},
+  brain:{t:'Brain, seen from above',f:brain,n:'Two balanced halves with a midline between them, small fluid spaces (ventricles), the cavum septi pellucidi at the front, and the cerebellum — the balance center — at the back.'},
+  face:{t:'Face',f:face,n:'The nose and upper lip are complete; the upper lip forms one smooth curve.'},
+  heart:{t:'Heart',f:heart,n:'Four rooms: two upper collecting chambers (atria) and two lower pumps (ventricles). The two big arteries cross as they leave the heart. The foramen ovale and ductus arteriosus are normal shortcuts before birth that close afterward.'},
+  torso:{t:'Chest and belly',f:torso,n:'Lungs on both sides of the heart; the dome-shaped diaphragm separates chest from belly. The stomach sits on the left, the liver on the right, the bowel and bladder below.'},
+  gu:{t:'Kidneys and bladder',f:gu,n:'Two bean-shaped kidneys make urine that drains down the ureters into the bladder. From mid-pregnancy, baby’s urine makes up most of the amniotic fluid — which the lungs need to grow.'},
+  uterus:{t:'Uterus and placenta',f:uterus,n:'The placenta attaches high in the uterus, away from the cervix, and the cord inserts into the placenta itself.'},
+  cord:{t:'Umbilical cord',f:cord,n:'Three vessels cushioned in soft jelly: one vein bringing oxygen-rich blood to baby and two arteries returning blood to the placenta.'},
+  twins:{t:'Identical twins sharing a placenta',f:twins,n:'Identical (monochorionic) twins share one placenta, each in their own sac with a similar amount of fluid. The shared placenta has connecting blood vessels, which is why these twins get ultrasounds every 2 weeks.'},
+  feet:{t:'Legs and feet',f:feet,n:'The foot sits at a right angle to the leg, lined up with it. On ultrasound you see the leg bones and the foot’s outline in profile, not the sole.'}
+};
+const svg=(sc,v,cls='')=>`<svg viewBox="${VB}" class="${cls}" role="img" aria-label="${SC[sc].t}${v==='normal'?' – typical':''}">${SC[sc].f(v)}</svg>`;
+
+const C=[
+ {id:'anencephaly',n:'Anencephaly',k:'Neural tube defect',sys:'Brain & spine',sc:'fetus',v:'anen',
+  plain:'The top of the skull and the part of the brain above the eyes did not form. This happens very early, around 4 weeks after conception, when the neural tube closes.',
+  out:'Babies with anencephaly do not survive long after birth — usually hours to days. Families may continue the pregnancy with comfort-focused (perinatal palliative) care, or discuss ending the pregnancy. Both choices are supported.',
+  see:'Absent cranial vault above the orbits; “frog-eye” coronal view; acrania → exencephaly → anencephaly sequence. Often detectable at 11–14 wk. Polyhydramnios later (impaired swallowing). Markedly ↑ MSAFP.',
+  freq:'About 1 in 4,600 US births; folic acid fortification has lowered rates.',
+  work:'Ultrasound diagnosis. Survey for other anomalies; offer genetic testing if other findings (T13/T18).',
+  preg:'Nondirective options counseling; perinatal palliative care referral if continuing; watch for polyhydramnios.',
+  deliv:'Mode by maternal indication — no fetal benefit from cesarean. Birth plan for memory making, spiritual care, organ/tissue donation discussion if desired.',
+  after:'Comfort care. Recurrence ≈2–5%: folic acid 4 mg/day starting ≥1–3 months before the next conception.',
+  ask:['What would comfort care for my baby look like?','Can we meet the palliative care team before delivery?','How can we lower the chance in a future pregnancy?']},
+ {id:'spina-bifida',n:'Spina bifida',k:'Myelomeningocele · open neural tube defect',sys:'Brain & spine',sc:'fetus',v:'mmc',
+  plain:'The spine and the skin over it did not close completely, so part of the spinal cord sits in a small fluid sac on the baby’s back.',
+  out:'Most children with spina bifida grow up, go to school and have full lives. Many have some leg weakness and need help with bladder and bowel control; some need a shunt for fluid in the brain. Surgery before birth can improve some outcomes for babies who qualify.',
+  see:'Open spinal defect with sac (myelomeningocele) or without (myeloschisis); splayed posterior elements. Cranial signs: “lemon” frontal scalloping, “banana” cerebellum (Chiari II), effaced cisterna magna, ventriculomegaly. Document lesion level, leg movement, talipes. ↑ MSAFP.',
+  freq:'About 1 in 2,800 US births.',
+  work:'Detailed anatomy + fetal MRI; offer amniocentesis with microarray. Refer to a fetal surgery center if a candidate (classic criteria: lesion T1–S1, Chiari II, 19–25+6 wk, singleton, no other major anomaly).',
+  preg:'Prenatal repair (open or fetoscopic) before 26 wk reduces shunt need and improves motor outcome vs postnatal repair, at the cost of preterm birth and uterine thinning/dehiscence (cesarean needed now and in future pregnancies). Serial growth and ventricles.',
+  deliv:'Deliver at a center with pediatric neurosurgery. Cesarean is often chosen (always after open fetal repair); evidence on mode otherwise is mixed.',
+  after:'Closure within 24–72 h if not repaired prenatally; shunt/ETV as needed; multidisciplinary spina bifida clinic. Recurrence ≈2–3%: folic acid 4 mg next pregnancy.',
+  ask:['Is my baby a candidate for surgery before birth?','What level is the opening, and what does that mean for walking?','Where should I deliver?']},
+ {id:'ventriculomegaly',n:'Ventriculomegaly',k:'Enlarged brain ventricles',sys:'Brain & spine',sc:'brain',v:'vm',
+  plain:'The fluid spaces inside the brain (ventricles) are larger than usual.',
+  out:'Mild, isolated ventriculomegaly is most often linked to typical development (roughly 9 in 10). Larger measurements or other findings raise the chance of a problem, so we look carefully for a cause.',
+  see:'Atrial width ≥10 mm at the glomus of the choroid plexus. Mild 10–12, moderate 13–15, severe >15 mm. Look for “dangling” choroid, other CNS findings (ACC, NTD, hemorrhage), progression.',
+  freq:'About 1–2 per 1,000.',
+  work:'Neurosonography ± fetal MRI; fetal echo; offer amniocentesis with microarray; CMV and toxoplasmosis testing; consider alloimmune thrombocytopenia if hemorrhage.',
+  preg:'Repeat ultrasound every 3–4 wk for progression.',
+  deliv:'Usual obstetric timing and mode; cesarean if severe macrocephaly.',
+  after:'Neonatal head ultrasound or MRI; neurology/neurosurgery if moderate–severe; developmental follow-up.',
+  ask:['Is it mild, moderate or severe?','Do we need an MRI or genetic testing?','Will it be measured again?']},
+ {id:'dandy-walker',n:'Dandy-Walker malformation',k:'Posterior fossa anomaly',sys:'Brain & spine',sc:'brain',v:'dw',
+  plain:'The middle part of the cerebellum (the balance center at the back of the brain) is small or missing, and there is a fluid-filled space behind it.',
+  out:'Outcomes range widely. When it is isolated and genetic tests are normal, many children develop well, though some have learning or movement delays. Associated conditions are the main drivers of outlook.',
+  see:'Hypoplastic, upwardly rotated vermis; cystic 4th ventricle communicating with enlarged posterior fossa; ± hydrocephalus. Avoid diagnosis before ~18–20 wk (vermis still developing). Differentiate Blake’s pouch cyst, mega cisterna magna, isolated vermian hypoplasia.',
+  freq:'About 1 in 25,000–35,000 births.',
+  work:'Fetal MRI; fetal echo; amniocentesis with microarray ± exome (T13/T18, syndromes); infection screen.',
+  preg:'Serial imaging for hydrocephalus.',
+  deliv:'Usual timing; deliver with neonatal neurology/neurosurgery access.',
+  after:'Postnatal MRI; shunt if hydrocephalus; developmental follow-up.',
+  ask:['Could this be a milder variant, like a Blake’s pouch cyst?','What did the genetic tests show?','Who will follow my baby after birth?']},
+ {id:'agenesis-corpus-callosum',n:'Agenesis of the corpus callosum',k:'ACC',sys:'Brain & spine',sc:'brain',v:'acc',
+  plain:'The corpus callosum — the bridge of nerve fibers connecting the left and right halves of the brain — did not form, or formed only partly.',
+  out:'When isolated with normal genetic tests, about 3 in 4 children have typical or near-typical development; others have learning, social or seizure problems. Associated conditions change the outlook.',
+  see:'Absent cavum septi pellucidi (key screening clue), colpocephaly (“teardrop” ventricles), parallel lateral ventricles, high/dilated 3rd ventricle ± interhemispheric cyst, absent pericallosal artery. Best seen after 20 wk.',
+  freq:'Roughly 1 in 4,000 (estimates vary).',
+  work:'Neurosonography + fetal MRI (cortical malformations); fetal echo; amniocentesis with microarray ± exome.',
+  preg:'Routine care plus follow-up imaging.',
+  deliv:'Usual obstetric timing and mode.',
+  after:'Postnatal MRI, genetics and neurology; developmental follow-up.',
+  ask:['Is it complete or partial?','Did the MRI show anything else?','What follow-up will my child need?']},
+ {id:'holoprosencephaly',n:'Holoprosencephaly',k:'HPE',sys:'Brain & spine',sc:'brain',v:'hpe',
+  plain:'The front of the brain did not fully divide into left and right halves early in pregnancy. It often affects the face too, such as eyes set close together or a cleft lip.',
+  out:'The most severe (alobar) form is usually life-limiting. Milder forms range from significant disability to milder problems. Your team will talk through all options, including comfort-focused care.',
+  see:'Alobar: single monoventricle, fused thalami, absent falx and CSP; facial anomalies (hypotelorism, cyclopia, proboscis, median cleft). Semilobar/lobar: partial separation. Often seen in the first trimester (absent “butterfly” sign).',
+  freq:'About 1 in 10,000 births (more common earlier in pregnancy).',
+  work:'CVS/amniocentesis with karyotype + microarray (trisomy 13 in a large share); exome if normal; fetal MRI; detailed face and echo; screen for maternal diabetes.',
+  preg:'Nondirective counseling; polyhydramnios and macrocephaly possible.',
+  deliv:'Palliative birth plan for alobar forms; mode by maternal indication.',
+  after:'Comfort or supportive care; endocrine (diabetes insipidus), feeding and seizure care for survivors.',
+  ask:['Which form does my baby have?','Did genetic testing find a cause?','What would comfort care involve?']},
+ {id:'cleft-lip',n:'Cleft lip and palate',k:'Orofacial cleft',sys:'Face',sc:'face',v:'cleft',
+  plain:'The upper lip (and sometimes the roof of the mouth) did not fully join, leaving a gap. It happens very early in pregnancy.',
+  out:'Cleft lip is very repairable. Lip surgery is usually around 3 months of age and palate repair around 9–18 months, with a cleft team helping with feeding, speech and teeth. Most children do very well.',
+  see:'Coronal lip/nose view shows lip discontinuity; axial maxilla/alveolar ridge for palate involvement; 3D helps counseling. Isolated cleft palate is hard to see prenatally.',
+  freq:'Cleft lip with or without palate: about 1 in 1,000–1,600 births.',
+  work:'Survey for other anomalies (especially bilateral or midline clefts); offer microarray — higher yield if other findings; review medications (e.g., antiseizure drugs) and family history.',
+  preg:'Usually routine; prenatal visit with the cleft team and a feeding specialist.',
+  deliv:'Routine timing and mode.',
+  after:'Special bottles; lip repair ~3 mo, palate ~9–18 mo; hearing, speech, orthodontics.',
+  ask:['Is the palate involved?','Can we meet the cleft team before birth?','Will my baby be able to feed?']},
+ {id:'hlhs',n:'Hypoplastic left heart syndrome',k:'HLHS',sys:'Heart',sc:'heart',v:'hlhs',
+  plain:'The left side of the heart — the pump that sends blood to the body — is very small and cannot do its job alone.',
+  out:'HLHS is serious but treatable. Babies usually need a series of three heart surgeries over the first few years (Norwood, Glenn, Fontan). Most survive into childhood and beyond, with lifelong cardiology care. Comfort care is also an option some families choose.',
+  see:'Small, echogenic, non-apex-forming LV; small or atretic mitral and aortic valves; hypoplastic ascending aorta with retrograde arch flow; left-to-right flow across foramen ovale. Check the atrial septum — restrictive/intact is high-risk.',
+  freq:'About 1 in 3,800 births.',
+  work:'Fetal echo; genetic testing (microarray; Turner and others); detailed anatomy.',
+  preg:'Serial fetal echo; fetal aortic valvuloplasty at select centers for evolving HLHS.',
+  deliv:'Planned delivery at a center with pediatric cardiac surgery, usually ~39 wk; vaginal birth is fine. Be ready for urgent atrial septal intervention if the septum is restrictive.',
+  after:'Prostaglandin to keep the ductus open; staged surgery (Norwood first week, Glenn ~4–6 mo, Fontan ~2–4 y); transplant for some.',
+  ask:['Is the atrial septum open?','Where should I deliver?','What are this center’s surgical results?']},
+ {id:'tetralogy-of-fallot',n:'Tetralogy of Fallot',k:'TOF',sys:'Heart',sc:'heart',v:'tof',
+  plain:'Four connected heart differences: a hole between the lower chambers, a narrow path to the lungs, the body artery (aorta) sitting over the hole, and a thicker right pump.',
+  out:'Very treatable. Most babies have full repair surgery in the first months of life and do well long-term, with regular heart check-ups.',
+  see:'Perimembranous VSD with overriding aorta; small RVOT and branch pulmonary arteries; RV hypertrophy usually not yet visible prenatally. Assess ductal flow (reversed = ductal-dependent), arch side, absent-pulmonary-valve variant.',
+  freq:'About 1 in 2,100 births.',
+  work:'Fetal echo; microarray — 22q11.2 deletion in a notable share (especially right arch); trisomies.',
+  preg:'Serial fetal echo.',
+  deliv:'Usually term delivery at a center with pediatric cardiology; most do not need immediate surgery.',
+  after:'Full repair typically at 3–6 mo (earlier if very blue); prostaglandin if ductal-dependent.',
+  ask:['Is there a 22q11 deletion?','Will my baby need surgery right away?','Who will do the repair?']},
+ {id:'transposition',n:'Transposition of the great arteries',k:'TGA · d-TGA',sys:'Heart',sc:'heart',v:'tga',
+  plain:'The two big arteries leaving the heart are switched: the aorta comes from the right pump and the lung artery from the left, so after birth oxygen-rich blood does not reach the body well.',
+  out:'With a planned delivery and an “arterial switch” operation in the first 1–2 weeks, most babies do very well — survival is over 95% at experienced centers.',
+  see:'Four-chamber view usually normal (easily missed!). Great arteries arise in parallel instead of crossing; aorta from RV, anterior; PA from LV with early bifurcation. Assess foramen ovale and ductus — restriction means emergency septostomy.',
+  freq:'About 1 in 3,400 births.',
+  work:'Fetal echo; usually isolated with low aneuploidy risk — genetic testing optional.',
+  preg:'Serial fetal echo, including late pregnancy, to assess the atrial septum.',
+  deliv:'Deliver at a cardiac center where balloon atrial septostomy is immediately available; avoid unplanned delivery elsewhere.',
+  after:'Prostaglandin; septostomy if needed; arterial switch in the first ~2 wk.',
+  ask:['Can the hospital do a septostomy right after birth?','When will the switch surgery be?','What does long-term follow-up look like?']},
+ {id:'vsd',n:'Ventricular septal defect',k:'VSD',sys:'Heart',sc:'heart',v:'vsd',
+  plain:'A hole in the wall between the two lower pumping chambers of the heart.',
+  out:'The most common heart difference. Many small holes close on their own; larger ones may need medicine or surgery and do very well.',
+  see:'Septal discontinuity with color flow across (bidirectional prenatally); muscular vs perimembranous; small muscular VSDs may be missed. Look for associated outflow lesions.',
+  freq:'Most common congenital heart defect — several per 1,000 births.',
+  work:'Fetal echo; offer aneuploidy testing (higher yield with perimembranous VSD or other anomalies).',
+  preg:'Routine care; follow-up echo.',
+  deliv:'Routine timing and mode; local delivery is often fine when small and isolated.',
+  after:'Pediatric cardiology echo; small muscular VSDs often close by 1–2 y; large ones may need repair.',
+  ask:['How big is the hole and where is it?','Can I deliver at my usual hospital?','Will it close on its own?']},
+ {id:'avsd',n:'Atrioventricular septal defect',k:'AVSD · AV canal',sys:'Heart',sc:'heart',v:'avsd',
+  plain:'A large hole in the center of the heart affecting both upper and lower chambers, with one shared valve instead of two separate ones.',
+  out:'Treatable with open-heart surgery, usually at 3–6 months, with good long-term results. About half of babies with AVSD have Down syndrome, so genetic testing is offered.',
+  see:'Absent crux on 4-chamber view: primum ASD + inlet VSD with a common AV valve (linear insertion). Check ventricular balance, heart block, heterotaxy.',
+  freq:'About 1 in 1,900 births.',
+  work:'Fetal echo; CVS/amniocentesis (trisomy 21 ≈ 40–50%); assess for heterotaxy.',
+  preg:'Serial echo; watch for heart block or hydrops (heterotaxy).',
+  deliv:'Term delivery near pediatric cardiology.',
+  after:'Complete repair at ~3–6 mo; heart failure medicines before surgery.',
+  ask:['Do you recommend genetic testing?','Are both sides of the heart balanced?','When would surgery happen?']},
+ {id:'cdh',n:'Congenital diaphragmatic hernia',k:'CDH',sys:'Chest & lungs',sc:'torso',v:'cdh',
+  plain:'There is a hole in the diaphragm — the muscle between chest and belly — so belly organs (stomach, bowel, sometimes liver) move up into the chest and crowd the lungs.',
+  out:'The main concern is how much the lungs can grow. Overall about 7 in 10 babies survive at experienced centers; lung-size measurements and liver position help predict outlook. A fetal procedure (FETO) may help some severe cases.',
+  see:'Stomach/bowel in chest (left CDH ~85%), mediastinal shift. Quantify observed/expected lung-to-head ratio (o/e LHR), liver herniation (“liver up”), MRI total lung volume. Right CDH: liver in chest.',
+  freq:'About 1 in 3,000–4,000 births.',
+  work:'Fetal echo; amniocentesis with microarray (other anomalies in a sizable minority); fetal MRI; referral to a CDH/fetal center.',
+  preg:'Serial assessment; FETO for severe left CDH at select centers; polyhydramnios possible.',
+  deliv:'Planned delivery ~39 wk at a center with ECMO; vaginal birth is fine. Immediate intubation; avoid bag-mask ventilation.',
+  after:'Gentle ventilation, gastric decompression, possible ECMO; surgical repair once stable.',
+  ask:['What is my baby’s lung-to-head ratio, and is the liver up?','Is fetal surgery (FETO) an option?','Does the hospital have ECMO?']},
+ {id:'cpam',n:'Congenital pulmonary airway malformation',k:'CPAM · CCAM',sys:'Chest & lungs',sc:'torso',v:'cpam',
+  plain:'A patch of extra, non-working lung tissue, sometimes with little cysts, in one part of the lung.',
+  out:'Most CPAMs are small, stay stable or shrink later in pregnancy, and babies do very well. Some are removed with surgery in the first year. Rarely, a large one strains the heart (hydrops) and needs treatment before birth.',
+  see:'Echogenic (microcystic) or cystic (macrocystic) lung mass; mediastinal shift; check for systemic feeding vessel (BPS/hybrid). CPAM volume ratio (CVR) >1.6 = higher hydrops risk; growth typically peaks 25–28 wk.',
+  freq:'About 1 in 10,000–25,000 births (more are detected now).',
+  work:'Detailed anatomy, fetal echo; genetic testing usually not needed if isolated; fetal MRI for large lesions.',
+  preg:'Serial ultrasound (more often if CVR high around 20–28 wk). Hydrops: maternal steroids (microcystic), thoracoamniotic shunt (dominant macrocyst), rarely fetal resection/EXIT.',
+  deliv:'Small lesions: term, local delivery. Large: deliver with pediatric surgery available.',
+  after:'Postnatal CT; elective resection in the first year for many; breathing support if large.',
+  ask:['What is the CVR?','How often will you check it?','Will my baby need surgery after birth?']},
+ {id:'omphalocele',n:'Omphalocele',k:'Exomphalos · abdominal wall defect',sys:'Belly wall',sc:'fetus',v:'omphalocele',
+  plain:'Some of the baby’s belly organs (bowel, and sometimes liver) stay outside the belly at the base of the cord, inside a thin protective sac.',
+  out:'Outlook depends mostly on whether there are other conditions. When isolated, most babies do well after surgery. Large (“giant”) omphaloceles take longer to close and can affect breathing.',
+  see:'Midline defect with membrane-covered herniation; cord inserts on the sac. Note contents (bowel only vs liver) and size; associated anomalies, especially cardiac; macroglossia/organomegaly suggests Beckwith-Wiedemann. Physiologic midgut herniation is normal until ~12 wk.',
+  freq:'About 1 in 4,200 births.',
+  work:'CVS/amniocentesis with microarray (T18, T13, T21 — higher with small, bowel-only defects) and Beckwith-Wiedemann methylation testing; fetal echo.',
+  preg:'Serial growth; polyhydramnios possible.',
+  deliv:'Deliver at a center with pediatric surgery, ~39 wk; cesarean is common for giant or liver-containing defects.',
+  after:'Primary closure if small; staged closure or “paint and wait” for giant defects.',
+  ask:['Is the liver in the sac?','Do the genetic tests suggest a syndrome?','How will it be closed after birth?']},
+ {id:'gastroschisis',n:'Gastroschisis',k:'Abdominal wall defect',sys:'Belly wall',sc:'fetus',v:'gastro',
+  plain:'A small opening in the belly wall, just to the right of the cord, lets the bowel float outside in the amniotic fluid — with no covering sac.',
+  out:'Very treatable: more than 9 in 10 babies survive. They need surgery to place the bowel back inside and some weeks in the NICU while the bowel learns to work.',
+  see:'Right para-umbilical full-thickness defect; free-floating bowel without membrane; normal cord insertion. Monitor intra-/extra-abdominal bowel dilation, wall thickening, fetal growth (FGR common), amniotic fluid.',
+  freq:'About 1 in 1,900 births; more common with younger maternal age.',
+  work:'Usually isolated with low aneuploidy risk; genetic testing not routinely required. Fetal echo per center.',
+  preg:'Serial growth and bowel checks; antenatal testing from ~32 wk (↑ stillbirth risk).',
+  deliv:'Deliver at a center with pediatric surgery; timing often ~37 wk; vaginal birth is fine.',
+  after:'Bowel protected (silo or primary closure); IV nutrition until feeding is established; more complex if atresia or necrosis.',
+  ask:['How often will you check the bowel and growth?','When should I deliver?','How long might my baby be in the NICU?']},
+ {id:'duodenal-atresia',n:'Duodenal atresia',k:'“Double bubble”',sys:'Stomach & bowel',sc:'torso',v:'duod',
+  plain:'The first part of the small bowel, right after the stomach, is blocked, so fluid cannot pass through.',
+  out:'Fixed with surgery shortly after birth, with excellent results. About 1 in 3 babies with this also has Down syndrome, so testing is offered.',
+  see:'“Double bubble” — fluid-filled stomach and dilated proximal duodenum, continuous at the pylorus; usually after 22–24 wk; polyhydramnios.',
+  freq:'About 1 in 5,000–10,000 births.',
+  work:'Amniocentesis (trisomy 21 ≈ 30%); fetal echo; look for VACTERL features.',
+  preg:'Monitor amniotic fluid; amnioreduction if severe symptomatic polyhydramnios; preterm labor risk.',
+  deliv:'Deliver near pediatric surgery.',
+  after:'Gastric decompression; duodenoduodenostomy.',
+  ask:['Should we do genetic testing?','Is there extra fluid around the baby?','When would surgery happen?']},
+ {id:'esophageal-atresia',n:'Esophageal atresia',k:'EA ± tracheoesophageal fistula',sys:'Stomach & bowel',sc:'torso',v:'ea',
+  plain:'The food tube (esophagus) does not connect all the way to the stomach. Often there is also an abnormal connection to the windpipe.',
+  out:'Repaired with surgery soon after birth. Most babies do well, though some have feeding or reflux issues to work through.',
+  see:'Small or absent stomach bubble + polyhydramnios (suggestive, not diagnostic; with a distal fistula the stomach may look normal); dilated upper “pouch sign” in the neck during swallowing.',
+  freq:'About 1 in 3,000–4,500 births.',
+  work:'Fetal echo; amniocentesis with microarray (T18, T21); evaluate for VACTERL/CHARGE.',
+  preg:'Monitor polyhydramnios; preterm labor risk.',
+  deliv:'Deliver at a center with pediatric surgery.',
+  after:'Suction tube in the pouch, surgical repair; staged repair for long-gap cases.',
+  ask:['How sure is the diagnosis before birth?','Are other organs involved?','What is feeding like after surgery?']},
+ {id:'renal-agenesis',n:'Bilateral renal agenesis',k:'Potter sequence',sys:'Kidneys & bladder',sc:'gu',v:'bra',
+  plain:'Neither kidney formed. Because the baby’s urine makes most of the amniotic fluid after mid-pregnancy, there is almost no fluid — and the lungs need that fluid to grow.',
+  out:'Sadly, babies with this condition usually cannot breathe after birth because the lungs are too small. Research studies (such as serial amnioinfusions) are exploring treatment; families may also choose comfort-focused care or discuss ending the pregnancy.',
+  see:'Anhydramnios after ~16–18 wk, absent kidneys (“lying-down adrenal” sign), non-visualized bladder, absent renal arteries on color Doppler.',
+  freq:'About 1 in 5,000–10,000 births.',
+  work:'Confirm with color Doppler ± MRI; genetic testing (microarray); offer parental renal ultrasound (inherited forms).',
+  preg:'Nondirective counseling; research protocols at select centers; palliative care plan.',
+  deliv:'By maternal indication; comfort care plan.',
+  after:'Comfort care for most.',
+  ask:['Are there research options for us?','Should we (parents) have kidney ultrasounds?','What would comfort care look like?']},
+ {id:'mcdk',n:'Multicystic dysplastic kidney',k:'MCDK',sys:'Kidneys & bladder',sc:'gu',v:'mcdk',
+  plain:'One kidney formed as a cluster of fluid-filled cysts and does not work. The other kidney usually works fine and does the job for both.',
+  out:'If the other kidney is normal, babies do very well. The cystic kidney usually shrinks on its own over time.',
+  see:'Multiple non-communicating cysts of varying size replacing the kidney; no normal renal pelvis. Check the other kidney (reflux or UPJ obstruction in about a quarter) and fluid. Bilateral MCDK is lethal.',
+  freq:'About 1 in 4,300 births.',
+  work:'Detailed anatomy; genetic testing if other anomalies.',
+  preg:'Serial ultrasound of the other kidney and amniotic fluid.',
+  deliv:'Routine timing and mode.',
+  after:'Newborn kidney ultrasound; urology/nephrology follow-up; blood pressure and growth of the other kidney.',
+  ask:['Is the other kidney normal?','Will anything need to be done after birth?','How often will kidney scans be done?']},
+ {id:'hydronephrosis',n:'Hydronephrosis (urinary tract dilation)',k:'UTD · pyelectasis',sys:'Kidneys & bladder',sc:'gu',v:'hydro',
+  plain:'The inside collecting area of the kidney is wider than usual because urine is not draining as quickly.',
+  out:'Very common and usually mild — most resolve on their own before or after birth. Some babies need a kidney ultrasound after birth, and a few need treatment.',
+  see:'Renal pelvic AP diameter: UTD A1 = 4–<7 mm (16–27 wk) or 7–<10 mm (≥28 wk) without other findings; A2–3 = larger, calyceal dilation, parenchymal change, ureter or bladder abnormality, or low fluid.',
+  freq:'About 1–2% of pregnancies.',
+  work:'Mild isolated: a soft marker that changes Down syndrome risk only slightly — review screening. Look for other findings.',
+  preg:'A1: follow-up ultrasound at ≥32 wk. A2–3: repeat in 4–6 wk.',
+  deliv:'Routine.',
+  after:'Kidney ultrasound after 48 h of life and at ~1 month; urology if persistent; antibiotic prophylaxis for some.',
+  ask:['What is the measurement?','Will my baby need a scan after birth?','Does this change the chromosome risk?']},
+ {id:'luto',n:'Lower urinary tract obstruction',k:'LUTO · posterior urethral valves',sys:'Kidneys & bladder',sc:'gu',v:'luto',
+  plain:'Something blocks urine from leaving the bladder (most often extra tissue called “valves” in boys), so the bladder gets very big and the kidneys back up.',
+  out:'Outlook depends on kidney function and amniotic fluid. Without enough fluid the lungs do not grow well. Some babies can be helped by a shunt before birth; many will need kidney care through childhood.',
+  see:'Megacystis with thick wall and “keyhole” sign, bilateral hydroureteronephrosis, oligo-/anhydramnios, echogenic or cystic kidneys (dysplasia), urinary ascites. First-trimester megacystis: bladder >7 mm.',
+  freq:'About 2–3 per 10,000 births; mostly boys.',
+  work:'Karyotype/microarray (T13/T18); serial bladder taps for fetal urine chemistry (Na, Cl, Ca, osmolality, β2-microglobulin); fetal echo; fetal sex.',
+  preg:'Vesicoamniotic shunt or fetal cystoscopy for selected cases with favorable urine; nondirective counseling.',
+  deliv:'Deliver at a center with pediatric urology, nephrology and NICU.',
+  after:'Bladder catheter, valve ablation; nephrology follow-up; risk of chronic kidney disease or transplant.',
+  ask:['What do the urine tests say about kidney function?','Is a shunt an option?','What kidney care might my child need?']},
+ {id:'skeletal-dysplasia',n:'Skeletal dysplasia',k:'Short-limb dysplasia',sys:'Bones & limbs',sc:'fetus',v:'dysplasia',
+  plain:'A group of conditions affecting how bones grow, causing short arms and legs and sometimes a small chest.',
+  out:'Outlook varies widely by type. Some forms, like achondroplasia, are compatible with a long, full life. Others cause a very small chest and lungs, which can be life-limiting. Genetic testing helps pin down the type.',
+  see:'Long bones <5th percentile or below −4 SD; rhizo-/meso-/micromelia; bowing, fractures, mineralization; small thorax. Lethality predictors: chest/abdominal circumference <0.6, femur/abdominal circumference <0.16. Thanatophoric: “telephone receiver” femurs, cloverleaf skull.',
+  freq:'About 1 in 4,000–5,000 births overall; lethal forms ~1 in 10,000.',
+  work:'Detailed skeletal survey ± 3D/low-dose CT; CVS/amniocentesis with skeletal dysplasia panel or exome (FGFR3, COL1A1/2…); family history and parental heights.',
+  preg:'Serial growth; polyhydramnios; plan depends on lethality.',
+  deliv:'Center with genetics and NICU; cesarean if macrocephaly per obstetric indication; palliative plan for lethal forms.',
+  after:'Genetics, orthopedics, breathing support as needed.',
+  ask:['Which type do you suspect?','Is the chest big enough for the lungs?','Which genetic test will confirm it?']},
+ {id:'clubfoot',n:'Clubfoot',k:'Talipes equinovarus',sys:'Bones & limbs',sc:'feet',v:'club',
+  plain:'One or both feet turn inward and down. It is not painful for the baby before birth.',
+  out:'Very treatable. Gentle stretching and casting (the Ponseti method) starting in the first weeks, followed by a brace, corrects most feet so children walk, run and play normally.',
+  see:'Tibia/fibula long axis and the sole of the foot in the same plane; persistent on repeat scans (positional varus can resolve).',
+  freq:'About 1 in 1,000 births; boys about twice as often.',
+  work:'Detailed anatomy (arthrogryposis, NTD, other anomalies); offer genetic testing if not isolated — isolated clubfoot has low aneuploidy risk.',
+  preg:'Prenatal orthopedics consult.',
+  deliv:'Routine.',
+  after:'Ponseti casting from 1–2 wk, often Achilles tenotomy, foot-abduction brace to ~4 y.',
+  ask:['Is it one foot or both?','Is anything else seen?','Can we meet the orthopedic team?']},
+ {id:'cystic-hygroma',n:'Cystic hygroma',k:'Septated nuchal fluid',sys:'Neck, fluid & growths',sc:'fetus',v:'hygroma',
+  plain:'A fluid-filled swelling at the back of the baby’s neck, caused by the lymph drainage system developing differently.',
+  out:'About half of babies with this have a chromosome condition, and some have heart differences. If tests are normal and the fluid goes away, many babies are healthy. If it grows or spreads, the outlook is more guarded.',
+  see:'Septated posterior nuchal fluid collection, often first trimester (overlaps with increased NT). Assess for hydrops, cardiac and skeletal findings.',
+  freq:'About 1 in 300 first-trimester pregnancies (much rarer at birth).',
+  work:'CVS or amniocentesis with karyotype + microarray (Turner 45,X, T21, T18); RASopathy (Noonan) panel or exome if normal; fetal echo; detailed anatomy at 18–20 wk.',
+  preg:'Serial ultrasound for resolution or hydrops.',
+  deliv:'Depends on resolution and associated findings.',
+  after:'Evaluation per diagnosis (e.g., Turner, Noonan).',
+  ask:['Do you recommend CVS or amniocentesis?','Should we test for Noonan syndrome if chromosomes are normal?','Is it getting smaller?']},
+ {id:'hydrops',n:'Hydrops fetalis',k:'Immune or nonimmune hydrops',sys:'Neck, fluid & growths',sc:'fetus',v:'hydrops',
+  plain:'Extra fluid has built up in two or more places in the baby’s body — skin, belly, around the lungs or heart. It is a sign that something is stressing the baby, not a diagnosis by itself.',
+  out:'Outlook depends on the cause. Some causes, like anemia, can be treated before birth with a blood transfusion. Others are more serious. Finding the cause is the first step.',
+  see:'≥2 abnormal fluid collections: skin edema (>5 mm), ascites, pleural or pericardial effusion; placentomegaly, polyhydramnios. MCA-PSV >1.5 MoM suggests anemia.',
+  freq:'About 1 in 1,700–3,000 pregnancies; ~90% nonimmune.',
+  work:'Antibody screen, MCA Doppler, fetal echo (structure, rhythm), infection (parvovirus B19, CMV, syphilis, toxo), karyotype/microarray/exome, Kleihauer-Betke, hemoglobin evaluation (α-thalassemia), detailed anatomy.',
+  preg:'Treat the cause: intrauterine transfusion for anemia, antiarrhythmics, thoracoamniotic shunt. Watch mother for mirror syndrome (preeclampsia-like).',
+  deliv:'Tertiary center with NICU; timing individualized.',
+  after:'Resuscitation, drainage of effusions, cause-specific care.',
+  ask:['What is causing the fluid?','Is there a treatment before birth?','What symptoms should I watch for in myself?']},
+ {id:'sacrococcygeal-teratoma',n:'Sacrococcygeal teratoma',k:'SCT',sys:'Neck, fluid & growths',sc:'fetus',v:'sct',
+  plain:'A growth at the base of the baby’s tailbone. Almost all are not cancer.',
+  out:'Most babies do well after surgery to remove it. A large, fast-growing tumor with lots of blood flow can strain the baby’s heart, so we watch it closely.',
+  see:'Solid/cystic sacral mass (Altman I–IV); color Doppler vascularity; tumor volume to fetal weight ratio >0.12 before 24 wk = high risk; signs of high-output failure, hydrops, placentomegaly.',
+  freq:'About 1 in 35,000–40,000 births; girls 3–4× more often.',
+  work:'Fetal MRI (pelvic extent); fetal echo (cardiac output).',
+  preg:'Serial ultrasound (weekly if high risk); fetal intervention rarely; monitor for maternal mirror syndrome.',
+  deliv:'Cesarean for large tumors (to avoid rupture or obstructed labor); center with pediatric surgery.',
+  after:'Complete resection including the coccyx; AFP surveillance for recurrence.',
+  ask:['How big is it and how fast is it growing?','Is the heart under strain?','Will I need a cesarean?']},
+ {id:'placenta-previa',n:'Placenta previa',k:'Low-lying placenta',sys:'Placenta & cord',sc:'uterus',v:'previa',
+  plain:'The placenta is lying low and covers the opening of the cervix. Because the baby cannot be born through it, a cesarean is planned.',
+  out:'Many low placentas seen early move up as the uterus grows. If it still covers the cervix, the main risk is bleeding; a planned cesarean keeps mom and baby safe.',
+  see:'TVUS: placental edge covers the internal os = previa; edge within 2 cm = low-lying. Re-image ~32 wk (and ~36 wk if persistent). Evaluate for accreta if prior cesarean, and for vasa previa.',
+  freq:'About 1 in 200 at term.',
+  work:'Transvaginal ultrasound (safe); assess for accreta spectrum after uterine surgery.',
+  preg:'Pelvic rest (no intercourse or digital exams); report any bleeding immediately; steroids if bleeding or preterm risk; Rh status.',
+  deliv:'Planned cesarean at 36+0–37+6 wk if uncomplicated; low-lying >2 cm from the os may labor.',
+  after:'Higher postpartum hemorrhage risk.',
+  ask:['Is the placenta likely to move?','What should I do if I bleed?','When will my cesarean be planned?']},
+ {id:'placenta-accreta',n:'Placenta accreta spectrum',k:'PAS · accreta, increta, percreta',sys:'Placenta & cord',sc:'uterus',v:'accreta',
+  plain:'The placenta grows too deeply into the wall of the uterus — sometimes through it toward the bladder — usually at a previous C-section scar. It does not separate normally after birth.',
+  out:'This can cause major bleeding at delivery, so it is planned carefully with a specialist team. Most mothers need a cesarean followed by removal of the uterus (hysterectomy). With good planning, outcomes for mother and baby are good.',
+  see:'Previa over a prior cesarean scar; loss of retroplacental clear zone; placental lacunae; myometrial thinning <1 mm; bladder wall interruption; uterovesical hypervascularity and bridging vessels. MRI as adjunct.',
+  freq:'About 1 in 270 deliveries, rising with cesarean rates.',
+  work:'Expert ultrasound ± MRI; optimize anemia; anesthesia consult; blood bank planning.',
+  preg:'Care at a PAS center of excellence; pelvic rest; plan for bleeding.',
+  deliv:'Planned cesarean hysterectomy at 34+0–35+6 wk with a multidisciplinary team (MFM, pelvic surgeon, urology, anesthesia, blood bank, IR); placenta left in place.',
+  after:'Possible ICU monitoring; no future pregnancies after hysterectomy.',
+  ask:['How deep do you think the placenta goes?','Who will be on my surgical team?','Will I likely need a blood transfusion?']},
+ {id:'vasa-previa',n:'Vasa previa / velamentous cord',k:'Unprotected cord vessels',sys:'Placenta & cord',sc:'uterus',v:'vasa',
+  plain:'The cord attaches to the thin membranes instead of the placenta, so some of the baby’s blood vessels run unprotected across the cervix. If those vessels tear when the water breaks, the baby can lose blood quickly.',
+  out:'When found before labor, outcomes are excellent — survival above 95% — with careful monitoring and a cesarean planned before labor begins.',
+  see:'TVUS color Doppler: fetal vessels in membranes over or within 2 cm of the os; pulsed Doppler confirms fetal arterial rate. Risk factors: velamentous insertion, bilobed/succenturiate placenta, resolved low-lying placenta, IVF, multiples.',
+  freq:'Vasa previa about 1 in 1,200–2,500; velamentous insertion ~1% of singletons.',
+  work:'Confirm with TVUS color Doppler; serial cervical length.',
+  preg:'Steroids ~28–32 wk; consider inpatient monitoring ~30–34 wk; report contractions, bleeding or leaking fluid right away.',
+  deliv:'Planned cesarean at 34+0–37+0 wk, before labor or rupture of membranes.',
+  after:'Neonatal team ready for transfusion if bleeding occurs.',
+  ask:['Should I be in the hospital later in pregnancy?','Which signs mean go in right away?','When will my cesarean be?']},
+ {id:'single-umbilical-artery',n:'Single umbilical artery',k:'Two-vessel cord · SUA',sys:'Placenta & cord',sc:'cord',v:'sua',
+  plain:'The cord usually has three blood vessels — one vein and two arteries. Here it has two: one vein and one artery.',
+  out:'When nothing else is found, most babies are completely healthy. We usually check the baby’s growth later in pregnancy.',
+  see:'Two-vessel cord on cross-section; color Doppler shows one artery beside the fetal bladder. Survey kidneys, heart and other anatomy.',
+  freq:'About 0.5–1% of pregnancies.',
+  work:'Detailed anatomy ± fetal echo (center-dependent); isolated SUA does not need invasive testing.',
+  preg:'Consider a third-trimester growth ultrasound.',
+  deliv:'Routine.',
+  after:'Routine newborn care.',
+  ask:['Was anything else found?','Will you check growth later?','Does my baby need anything after birth?']},
+ {id:'ttts',n:'Twin–twin transfusion syndrome',k:'TTTS · monochorionic twins',sys:'Twins & growth',sc:'twins',v:'ttts',
+  plain:'Identical twins share one placenta with connecting blood vessels. In TTTS, blood flows unevenly: one twin gives too much (the donor, with little fluid) and the other receives too much (the recipient, with too much fluid).',
+  out:'Without treatment, severe TTTS is dangerous for both twins. Laser surgery to seal the connecting vessels gives at least one twin a good chance of survival in most pregnancies (around 85–90%) and both twins in many (around 60–70%).',
+  see:'MCDA twins: donor MVP ≤2 cm (± non-visible bladder, “stuck twin”); recipient MVP ≥8 cm (some use ≥10 cm after 20 wk). Quintero stages I–V (bladder, Dopplers, hydrops, demise).',
+  freq:'About 10–15% of monochorionic-diamniotic twin pregnancies.',
+  work:'Fetal echo of recipient (cardiomyopathy); cervical length; referral to a fetal therapy center.',
+  preg:'Ultrasound every 2 wk from 16 wk for all MC twins; fetoscopic laser for stage II–IV (~16–26 wk); stage I often expectant; amnioreduction later in pregnancy.',
+  deliv:'Uncomplicated MCDA: 34+0–37+6 wk; after TTTS, individualized (often ~34 wk).',
+  after:'NICU; neurologic follow-up (cranial imaging after laser).',
+  ask:['What stage is it?','Am I a candidate for laser?','How often will you scan us?']},
+ {id:'fgr',n:'Fetal growth restriction',k:'FGR · IUGR',sys:'Twins & growth',sc:'fetus',v:'fgr',
+  plain:'The baby is measuring smaller than expected (below the 10th percentile), often because the placenta is not delivering as much nourishment.',
+  out:'Many small babies are simply small and healthy. When the placenta is the cause, careful monitoring and well-timed delivery lead to good outcomes for most babies.',
+  see:'EFW or AC <10th percentile; severe <3rd. Umbilical artery Doppler: decreased, absent or reversed end-diastolic flow (inset shows absent flow between beats); MCA and ductus venosus for staging; amniotic fluid.',
+  freq:'Up to ~10% of pregnancies screen below the 10th percentile; true growth restriction is a subset.',
+  work:'Detailed anatomy; offer genetic testing if early-onset (<32 wk) or anomalies; CMV/toxo; check for preeclampsia.',
+  preg:'UA Doppler every 1–2 wk (weekly if severe or abnormal); NSTs; steroids if delivery <34 wk; magnesium <32 wk.',
+  deliv:'Normal Doppler: 38–39 wk (37 wk if <3rd); decreased diastolic flow: 37 wk; absent: 33–34 wk; reversed: 30–32 wk.',
+  after:'Glucose and temperature monitoring; pediatric growth follow-up.',
+  ask:['How small is the baby, and what do the Dopplers show?','How often will we check?','When do you think delivery should be?']},
+ {id:'echogenic-intracardiac-focus',n:'Echogenic intracardiac focus',k:'EIF · “golf ball”',sys:'Soft markers',sc:'heart',v:'eif',
+  plain:'A small bright spot in the heart, like a tiny calcium speck in the muscle. It is not a heart defect and does not affect how the heart works.',
+  out:'On its own it is considered a normal variation. If your screening tests for Down syndrome were low-risk, no further testing is needed.',
+  see:'Echogenic focus in a papillary muscle (LV > RV), as bright as bone. Isolated EIF with low-risk aneuploidy screening is considered a normal variant; no fetal echo or follow-up needed.',
+  freq:'About 3–5% of fetuses (more common with Asian ancestry).',
+  work:'Review prior aneuploidy screening; offer cfDNA if not screened.',
+  preg:'Routine.',deliv:'Routine.',after:'Nothing needed.',
+  ask:['Were my screening tests low-risk?','Was anything else seen?','Does this need follow-up?']},
+ {id:'choroid-plexus-cyst',n:'Choroid plexus cyst',k:'CPC',sys:'Soft markers',sc:'brain',v:'cpc',
+  plain:'A tiny fluid bubble in the part of the brain that makes fluid (the choroid plexus). It is not in the thinking part of the brain.',
+  out:'Very common and almost always gone by about 28 weeks. When isolated, babies are healthy and development is not affected.',
+  see:'Cyst(s) within the choroid plexus of the lateral ventricle in the second trimester; size and number are not prognostic. Linked to trisomy 18 only with other findings — check hands, heart and growth.',
+  freq:'About 1–2% of fetuses.',
+  work:'Detailed anatomy; isolated CPC with low-risk screening needs no further testing; offer cfDNA if not screened.',
+  preg:'Routine; no follow-up scan needed if isolated.',deliv:'Routine.',after:'Nothing needed.',
+  ask:['Were the hands and heart normal?','Do I need a follow-up scan?','Will it affect development?']},
+ {id:'echogenic-bowel',n:'Echogenic bowel',k:'Bright bowel',sys:'Soft markers',sc:'torso',v:'echo',
+  plain:'The baby’s bowel looks brighter than usual on ultrasound — about as bright as bone.',
+  out:'Most babies with bright bowel are healthy and it often fades. Because it can sometimes be linked to a few conditions, we do some simple checks.',
+  see:'Bowel echogenicity equal to or brighter than surrounding bone (use low gain). Associations: swallowed intra-amniotic blood, aneuploidy (T21), cystic fibrosis, CMV/toxoplasmosis, FGR, bowel obstruction.',
+  freq:'About 0.5–1.8% of second-trimester scans.',
+  work:'Review or offer aneuploidy screening/diagnostic testing; CF carrier screening for both parents; CMV serology; ask about bleeding.',
+  preg:'Third-trimester growth scan; watch for bowel dilation.',
+  deliv:'Routine unless other findings.',after:'Pediatric follow-up if CF or infection suspected.',
+  ask:['Should we test for cystic fibrosis or infection?','Were the screening tests normal?','Will you check growth later?']}
+];
+const SYS=['All',...new Set(C.map(c=>c.sys))];
+
+const $=id=>document.getElementById(id);
+let sys='All',lab=true,hl=true,fromHome=false,cur=null;
+try{lab=localStorage.getItem('fa-lab')!=='0';hl=localStorage.getItem('fa-hl')!=='0'}catch(e){}
+
+$('heroA').innerHTML=svg('fetus','normal','nohl');
+$('heroB').innerHTML=svg('fetus','omphalocele');
+$('hero').onclick=()=>{fromHome=true;location.hash='omphalocele'};
+$('chips').innerHTML=SYS.map(s=>`<button class="chip" aria-pressed="${s===sys}" data-s="${s}">${s}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sys=b.dataset.s;[...$('chips').children].forEach(c=>c.setAttribute('aria-pressed',c.dataset.s===sys));drawGrid()};
+$('q').oninput=drawGrid;
+function drawGrid(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=C.filter(c=>(sys==='All'||c.sys===sys)&&(!q||(c.n+' '+c.k+' '+c.sys).toLowerCase().includes(q)));
+  $('count').textContent=list.length+' of '+C.length;
+  $('grid').innerHTML=list.length?list.map(c=>`<button class="card" data-id="${c.id}"><div class="th">${svg(c.sc,c.v,'nolab nohl')}</div><b>${c.n}</b><span>${c.sys} · ${c.k}</span></button>`).join(''):`<p class="empty">No match — try a simpler word, like “kidney” or “heart”.</p>`;
+}
+$('tour').innerHTML=Object.keys(SC).map(k=>`<button class="card" data-id="typical-${k}"><div class="th">${svg(k,'normal','nolab')}</div><b>${SC[k].t}</b><span>Typical anatomy</span></button>`).join('');
+document.addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');if(c){fromHome=true;location.hash=c.dataset.id}});
+drawGrid();
+
+function setT(){document.body.classList.toggle('nolab',!lab);document.body.classList.toggle('nohl',!hl);$('tL').classList.toggle('on',lab);$('tL').setAttribute('aria-pressed',lab);$('tH').classList.toggle('on',hl);$('tH').setAttribute('aria-pressed',hl);const p=document.body.classList.contains('patient');$('tP').classList.toggle('on',p);$('tP').setAttribute('aria-pressed',p);try{localStorage.setItem('fa-lab',lab?1:0);localStorage.setItem('fa-hl',hl?1:0)}catch(e){}}
+$('tL').onclick=()=>{lab=!lab;setT()};
+$('tH').onclick=()=>{hl=!hl;setT()};
+$('tP').onclick=()=>{document.body.classList.toggle('patient');setT()};
+$('pres').onclick=()=>{document.body.classList.add('present');try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}};
+const unp=()=>{document.body.classList.remove('present');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+$('xp').onclick=unp;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('present')});
+document.addEventListener('keydown',e=>{if(!document.body.classList.contains('d'))return;if(e.key==='Escape')unp();if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+$('back').onclick=()=>{if(fromHome)history.back();else location.hash=''};
+
+const seq=()=>[...Object.keys(SC).map(k=>'typical-'+k),...C.map(c=>c.id)];
+const go=d=>{const s=seq(),i=s.indexOf(cur);location.hash=s[(i+d+s.length)%s.length]};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+
+function showCond(c){
+  $('dh').innerHTML=`<span class="tag">${c.sys}</span><h2 style="margin-top:8px">${c.n}</h2><div class="aka">${c.k}</div>`;
+  $('pair').innerHTML=`<div class="pane"><h3><i></i>Typical</h3>${svg(c.sc,'normal')}</div><div class="pane ab"><h3><i></i>${c.n}</h3>${svg(c.sc,c.v)}</div>`;
+  $('lead').textContent=c.plain;
+  $('notes').innerHTML=`<div class="notes"><div class="box fam"><h3>Talking with the family <button class="btn cbtn" id="cp">Copy family summary</button></h3><dl><dt>What it is</dt><dd>${c.plain}</dd><dt>What it may mean for your baby</dt><dd>${c.out}</dd><dt>Questions you might ask</dt><dd><ul>${c.ask.map(a=>`<li>${a}</li>`).join('')}</ul></dd></dl></div>
+  <div class="box clin"><h3>Clinician notes</h3><dl><dt>Ultrasound findings</dt><dd>${c.see}</dd><dt>How common</dt><dd>${c.freq}</dd><dt>Workup to offer</dt><dd>${c.work}</dd><dt>During pregnancy</dt><dd>${c.preg}</dd><dt>Delivery planning</dt><dd>${c.deliv}</dd><dt>After birth</dt><dd>${c.after}</dd></dl><p class="small">Approximate figures; confirm against current guidance and local protocols.</p></div></div>`;
+  $('cp').onclick=async e=>{const t=`${c.n}\n\nWhat it is: ${c.plain}\n\nWhat it may mean: ${c.out}\n\nQuestions to ask:\n${c.ask.map(a=>'• '+a).join('\n')}`;try{await navigator.clipboard.writeText(t);e.target.textContent='Copied ✓'}catch(x){e.target.textContent='Copy not allowed here'}};
+}
+function showTyp(k){
+  const sc=SC[k];
+  $('dh').innerHTML=`<span class="tag">Typical anatomy</span><h2 style="margin-top:8px">${sc.t}</h2>`;
+  const rel=C.filter(c=>c.sc===k);
+  $('pair').innerHTML=`<div class="pane" style="grid-column:1/-1;max-width:760px;width:100%;justify-self:center"><h3><i></i>Typical</h3>${svg(k,'normal')}</div>`;
+  $('lead').textContent=sc.n;
+  $('notes').innerHTML=rel.length?`<div class="box" style="margin-top:20px"><h3>Compare side by side with</h3><div class="also">${rel.map(c=>`<button class="btn" data-go="${c.id}">${c.n}</button>`).join('')}</div></div>`:'';
+  $('notes').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{fromHome=true;location.hash=b.dataset.go});
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  const c=C.find(x=>x.id===h),t=h.startsWith('typical-')&&SC[h.slice(8)];
+  if(!c&&!t){document.body.classList.remove('d','present');cur=null;fromHome=false;return}
+  cur=h;document.body.classList.add('d');
+  c?showCond(c):showTyp(h.slice(8));setT();scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
